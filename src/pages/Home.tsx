@@ -2,8 +2,11 @@ import { lazy, Suspense, type ReactNode } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import PresentationCard from '../components/home/PresentationCard';
 import CompetenciesCarousel from '../components/home/CompetenciesCarousel';
+import SkillsGraph from '../components/home/SkillsGraph';
 import SmartLink from '../components/ui/smartLink';
 import { useInView } from '../hooks/useInView';
+import { useIsMobile } from '../hooks/useMediaQuery';
+import { Heart, Sparkles } from 'lucide-react';
 
 // Declared at module level: a lazy() created inside the component body is a
 // new component type on every render, which remounted the whole 3D carousel
@@ -45,8 +48,47 @@ function SectionHeading({
   );
 }
 
+function Panel({
+  title,
+  icon,
+  children,
+}: {
+  title: string;
+  icon: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <article className="relative flex flex-col overflow-hidden rounded-2xl border bg-card p-6 shadow-sm">
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand to-brand-2"
+      />
+      <h2 className="mb-2 flex items-center gap-2.5 text-2xl font-bold tracking-tight">
+        <span className="inline-flex size-9 items-center justify-center rounded-xl bg-primary/12 text-primary [&_svg]:size-5">
+          {icon}
+        </span>
+        {title}
+      </h2>
+      {children}
+    </article>
+  );
+}
+
+function ProjectsLink() {
+  const { t } = useLanguage();
+  return (
+    <SmartLink
+      to="/projects"
+      className="font-medium text-primary underline underline-offset-4 decoration-primary/40 hover:decoration-primary"
+    >
+      {t.home.skills.my_projects}
+    </SmartLink>
+  );
+}
+
 export default function Home() {
   const { t } = useLanguage();
+  const isDesktop = !useIsMobile(1100);
   // three.js / react-three-fiber (~1 MB) are only downloaded when the hobbies
   // section approaches the viewport, not on first paint.
   const [hobbiesRef, hobbiesNear] = useInView<HTMLDivElement>({
@@ -71,31 +113,61 @@ export default function Home() {
 
       <PresentationCard />
 
-      <section className="max-w-7xl mx-auto px-4 py-8">
-        <SectionHeading title={t.home.skills.title}>
-          {t.home.skills.description}
-          <SmartLink
-            to="/projects"
-            className="font-medium text-primary underline underline-offset-4 decoration-primary/40 hover:decoration-primary"
-          >
-            {t.home.skills.my_projects}
-          </SmartLink>
-        </SectionHeading>
-        <CompetenciesCarousel />
-      </section>
+      {isDesktop ? (
+        // Desktop: skills graph and hobbies side by side in a double frame.
+        <section ref={hobbiesRef} className="max-w-7xl mx-auto px-4 py-8">
+          <div
+            aria-hidden="true"
+            className="mx-auto mb-10 h-px w-full bg-gradient-to-r from-transparent via-primary/40 to-transparent"
+          />
+          <div className="grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-3 rounded-3xl border surface-glass p-3 shadow-sm">
+            <Panel title={t.home.skills.title} icon={<Sparkles />}>
+              <p className="text-sm text-muted-foreground text-pretty">
+                {t.home.skills.description}
+                <ProjectsLink />
+              </p>
+              <SkillsGraph className="mt-4 flex-1" />
+            </Panel>
+            <Panel title={t.home.hobbies.title} icon={<Heart />}>
+              <p className="text-sm text-muted-foreground text-pretty">
+                {t.home.hobbies.description}
+              </p>
+              <div className="mt-6 flex flex-1 flex-col">
+                {hobbiesNear ? (
+                  <Suspense fallback={hobbiesPlaceholder}>
+                    <HobbiesCarousel compact />
+                  </Suspense>
+                ) : (
+                  hobbiesPlaceholder
+                )}
+              </div>
+            </Panel>
+          </div>
+        </section>
+      ) : (
+        <>
+          <section className="max-w-7xl mx-auto px-4 py-8">
+            <SectionHeading title={t.home.skills.title}>
+              {t.home.skills.description}
+              <ProjectsLink />
+            </SectionHeading>
+            <CompetenciesCarousel />
+          </section>
 
-      <section ref={hobbiesRef} className="max-w-7xl mx-auto px-4 py-8">
-        <SectionHeading title={t.home.hobbies.title}>
-          {t.home.hobbies.description}
-        </SectionHeading>
-        {hobbiesNear ? (
-          <Suspense fallback={hobbiesPlaceholder}>
-            <HobbiesCarousel />
-          </Suspense>
-        ) : (
-          hobbiesPlaceholder
-        )}
-      </section>
+          <section ref={hobbiesRef} className="max-w-7xl mx-auto px-4 py-8">
+            <SectionHeading title={t.home.hobbies.title}>
+              {t.home.hobbies.description}
+            </SectionHeading>
+            {hobbiesNear ? (
+              <Suspense fallback={hobbiesPlaceholder}>
+                <HobbiesCarousel />
+              </Suspense>
+            ) : (
+              hobbiesPlaceholder
+            )}
+          </section>
+        </>
+      )}
     </div>
   );
 }

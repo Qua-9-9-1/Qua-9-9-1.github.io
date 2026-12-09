@@ -24,6 +24,8 @@ export const home_fr = {
     },
     my_projects: 'mes projets',
     check_on_web: `Rechercher sur le web`,
+    graph_hint:
+      'Survolez une techno pour voir ses liens · glissez-la pour la déplacer · cliquez pour en savoir plus',
   },
   hobbies: {
     title: 'Mes Hobbies',

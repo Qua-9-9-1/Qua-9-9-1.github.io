@@ -16,6 +16,8 @@ import { useInView } from '../../hooks/useInView';
 import { cn } from '../../lib/utils';
 import { FormatedText } from '../ui/formatedText';
 import LoadingContent from './LoadingContent';
+import { Button } from '../ui/button';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 
 // Static scene descriptions (index = hobby index in the translations).
 const HOBBY_SCENES: Scene3DProps[] = [
@@ -130,7 +132,12 @@ const sceneFallback = (
   </div>
 );
 
-export default function HobbiesCarousel() {
+export default function HobbiesCarousel({
+  compact = false,
+}: {
+  /** Stacked layout with inline navigation, for the desktop side panel. */
+  compact?: boolean;
+}) {
   const { t } = useLanguage();
   const isMobile = useIsMobile();
   const [api, setApi] = React.useState<CarouselApi>();
@@ -185,15 +192,36 @@ export default function HobbiesCarousel() {
   return (
     <div
       ref={rootRef}
-      className={cn('mx-auto', isMobile ? 'max-w-sm' : 'max-w-5xl')}
+      className={cn(
+        'mx-auto',
+        compact ? 'w-full' : isMobile ? 'max-w-sm' : 'max-w-5xl'
+      )}
     >
       <Carousel setApi={setApi} className="w-full" opts={{ loop: true }}>
         <CarouselContent>
           {items.map((hobby, index) => (
             <CarouselItem key={index}>
-              <Card>
-                <CardContent className={cn('p-6', isMobile ? '' : 'p-8')}>
-                  {isMobile ? (
+              <Card
+                className={cn(
+                  compact && 'border-0 bg-transparent shadow-none py-0'
+                )}
+              >
+                <CardContent
+                  className={cn('p-6', compact ? 'p-0' : !isMobile && 'p-8')}
+                >
+                  {compact ? (
+                    <div className="flex flex-col gap-4">
+                      <div className="aspect-[4/3] rounded-2xl overflow-hidden bg-muted/30 shadow-inner">
+                        {renderScene(index)}
+                      </div>
+                      <h4 className="text-2xl font-bold text-primary">
+                        {hobby.label}
+                      </h4>
+                      <p className="text-muted-foreground leading-relaxed">
+                        <FormatedText text={hobby.description} />
+                      </p>
+                    </div>
+                  ) : isMobile ? (
                     <div className="flex flex-col space-y-4">
                       <div className="aspect-square rounded-lg overflow-hidden bg-muted/30">
                         {renderScene(index)}
@@ -225,11 +253,31 @@ export default function HobbiesCarousel() {
             </CarouselItem>
           ))}
         </CarouselContent>
-        <CarouselPrevious />
-        <CarouselNext />
+        {!compact && (
+          <>
+            <CarouselPrevious />
+            <CarouselNext />
+          </>
+        )}
       </Carousel>
 
-      <div className="flex justify-center gap-2 py-4">
+      <div
+        className={cn(
+          'flex items-center justify-center gap-2 py-4',
+          compact && 'pb-0'
+        )}
+      >
+        {compact && (
+          <Button
+            variant="outline"
+            size="icon"
+            className="mr-auto rounded-full"
+            onClick={() => api?.scrollPrev()}
+            aria-label={t.home.hobbies.previous}
+          >
+            <ArrowLeft />
+          </Button>
+        )}
         {Array.from({ length: count }).map((_, index) => (
           <button
             key={index}
@@ -243,6 +291,17 @@ export default function HobbiesCarousel() {
             )}
           />
         ))}
+        {compact && (
+          <Button
+            variant="outline"
+            size="icon"
+            className="ml-auto rounded-full"
+            onClick={() => api?.scrollNext()}
+            aria-label={t.home.hobbies.next}
+          >
+            <ArrowRight />
+          </Button>
+        )}
       </div>
     </div>
   );
