@@ -9,7 +9,7 @@ import { FormatedText } from '../ui/formatedText';
 import { Button } from '../ui/button';
 import SmartLink from '../ui/smartLink';
 import { cn } from '../../lib/utils';
-import { ArrowRight, Mail } from 'lucide-react';
+import { ArrowRight, Github, Mail } from 'lucide-react';
 
 export default function PresentationCard() {
   const { t } = useLanguage();
@@ -84,21 +84,47 @@ export default function PresentationCard() {
       </div>
     );
 
+  // Profile picture → GitHub profile; its halo lights up on hover / focus.
   const avatar = (
-    <Avatar
-      className={cn(
-        'ring-4 ring-primary/25 ring-offset-4 ring-offset-card shadow-xl',
-        isMobile ? 'w-32 h-32' : 'w-40 h-40'
-      )}
+    <a
+      href={`https://github.com/${config.github_user}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`GitHub — @${config.github_user}`}
+      title={`github.com/${config.github_user}`}
+      className="group relative isolate rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-8 focus-visible:ring-offset-card"
     >
-      <AvatarImage
-        src={`https://github.com/${config.github_user}.png?size=320`}
-        alt={`@${config.github_user}`}
+      {/* Glow: a rotating conic gradient in the theme colours, blurred. */}
+      <span
+        aria-hidden="true"
+        className="avatar-halo pointer-events-none absolute -inset-3 -z-10 rounded-full opacity-0 blur-xl transition-opacity duration-500 group-hover:opacity-90 group-focus-visible:opacity-90"
       />
-      <AvatarFallback className="bg-gradient-to-br from-brand to-brand-2">
-        <img src="/logo.svg" alt="" className="w-1/2 h-1/2" />
-      </AvatarFallback>
-    </Avatar>
+      <span
+        aria-hidden="true"
+        className="avatar-halo pointer-events-none absolute -inset-[7px] -z-10 rounded-full opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
+      />
+      <Avatar
+        className={cn(
+          'ring-4 ring-primary/25 ring-offset-4 ring-offset-card shadow-xl transition-[scale,box-shadow] duration-300 group-hover:scale-[1.03] group-hover:ring-0 group-hover:ring-offset-0 group-focus-visible:ring-0 group-focus-visible:ring-offset-0',
+          isMobile ? 'w-32 h-32' : 'w-40 h-40'
+        )}
+      >
+        <AvatarImage
+          src={`https://github.com/${config.github_user}.png?size=320`}
+          alt={`@${config.github_user}`}
+        />
+        <AvatarFallback className="bg-gradient-to-br from-brand to-brand-2">
+          <img src="/logo.svg" alt="" className="w-1/2 h-1/2" />
+        </AvatarFallback>
+      </Avatar>
+      {/* GitHub badge */}
+      <span
+        aria-hidden="true"
+        className="absolute bottom-1 right-1 flex size-9 translate-y-1 items-center justify-center rounded-full border-2 border-card bg-foreground text-background opacity-0 shadow-lg transition-[opacity,translate] duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 [&_svg]:size-4.5"
+      >
+        <Github />
+      </span>
+    </a>
   );
 
   const identity = (

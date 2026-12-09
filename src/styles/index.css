@@ -110,6 +110,33 @@ body {
   }
 }
 
+/* Profile picture halo (PresentationCard): rotating theme-coloured ring. */
+.avatar-halo {
+  background: conic-gradient(
+    from var(--halo-angle, 0deg),
+    var(--primary-main),
+    var(--secondary-main),
+    var(--primary-main),
+    var(--secondary-main),
+    var(--primary-main)
+  );
+  animation: avatar-halo-spin 4s linear infinite;
+}
+/* Invisible when idle: don't repaint it. */
+.group:not(:hover):not(:focus-visible) .avatar-halo {
+  animation-play-state: paused;
+}
+@property --halo-angle {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes avatar-halo-spin {
+  to {
+    --halo-angle: 360deg;
+  }
+}
+
 /* Background layers appear softly once loaded (after the first paint). */
 .bg-fade-in {
   animation: bg-fade-in 0.8s ease-out both;
