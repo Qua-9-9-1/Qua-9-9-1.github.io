@@ -80,6 +80,33 @@ body {
   color: transparent;
 }
 
+/*
+ * Text sitting directly on the animated PCB background: a soft halo in the
+ * page colour carves the circuit out around the glyphs.
+ * Gradient text (background-clip) can't use text-shadow (it would paint over
+ * the gradient), so it gets the same halo through drop-shadow filters.
+ */
+.text-legible {
+  text-shadow:
+    0 0 2px var(--background),
+    0 0 6px var(--background),
+    0 0 14px var(--background),
+    0 0 24px var(--background);
+}
+.text-gradient-brand.text-legible {
+  text-shadow: none;
+  filter: drop-shadow(0 0 3px var(--background))
+    drop-shadow(0 0 10px var(--background))
+    drop-shadow(0 0 18px var(--background));
+}
+
+/* Frosted surface for chrome/panels over the PCB background. */
+.surface-glass {
+  background: color-mix(in oklch, var(--background) 82%, transparent);
+  -webkit-backdrop-filter: blur(10px) saturate(1.2);
+  backdrop-filter: blur(10px) saturate(1.2);
+}
+
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;

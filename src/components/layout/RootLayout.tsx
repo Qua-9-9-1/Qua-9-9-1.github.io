@@ -6,7 +6,7 @@ import { Toaster } from '../ui/sonner';
 import { toast } from 'sonner';
 import { useRemoteConfig } from '../../hooks/useRemoteConfig';
 import { useLanguage } from '../../context/LanguageContext';
-import Background from './HexagonsAnimatedBackground';
+import Background from './PcbBackground';
 
 export default function RootLayout() {
   const { config } = useRemoteConfig();

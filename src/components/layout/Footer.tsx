@@ -45,7 +45,7 @@ export default function Footer() {
   const shuffledTechs = useMemo(() => shuffleArray(techsIcons), [t]);
 
   return (
-    <footer className="relative w-full border-t bg-card/60 backdrop-blur-sm text-muted-foreground py-8 mt-8">
+    <footer className="relative w-full border-t bg-card/95 backdrop-blur-md text-muted-foreground py-8 mt-8">
       <div
         aria-hidden="true"
         className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand to-transparent opacity-60"

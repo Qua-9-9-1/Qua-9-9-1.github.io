@@ -44,7 +44,7 @@ export default function ProjectsPage() {
     <div className="mx-auto flex w-full max-w-[1600px] flex-col p-4 sm:px-6">
       <div
         style={{ touchAction: 'none' }}
-        className="relative mb-8 h-[clamp(280px,42vh,460px)] w-full overflow-hidden rounded-2xl border bg-card/50 shadow-sm backdrop-blur-[2px]"
+        className="relative mb-8 h-[clamp(280px,42vh,460px)] w-full overflow-hidden rounded-2xl border bg-card shadow-sm"
       >
         <div
           aria-hidden="true"
@@ -58,7 +58,7 @@ export default function ProjectsPage() {
 
       <div className="w-full">
         <div className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-2">
-          <h2 className="text-2xl font-bold tracking-tight">
+          <h2 className="text-2xl font-bold tracking-tight text-legible">
             {selectedTechnos.length === 0
               ? t.projects.categories.all
               : t.projects.categories.filter}
@@ -66,10 +66,10 @@ export default function ProjectsPage() {
           {selectedTechnos.map((cat) => (
             <span
               key={cat}
-              className="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm font-medium"
+              className="inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1 text-sm font-medium shadow-sm"
               style={{
                 borderColor: `color-mix(in oklch, ${getCategoryColor(cat)} 45%, transparent)`,
-                background: `color-mix(in oklch, ${getCategoryColor(cat)} 14%, transparent)`,
+                background: `color-mix(in oklch, ${getCategoryColor(cat)} 14%, var(--card))`,
               }}
             >
               <span
@@ -80,7 +80,7 @@ export default function ProjectsPage() {
               {t.projects.categories[cat as keyof typeof t.projects.categories]}
             </span>
           ))}
-          <span className="ml-auto rounded-full border px-3 py-1 text-sm tabular-nums text-muted-foreground">
+          <span className="ml-auto rounded-full border bg-card px-3 py-1 text-sm tabular-nums text-muted-foreground shadow-sm">
             {filteredProjects.length}
           </span>
         </div>

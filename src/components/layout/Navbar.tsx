@@ -38,7 +38,7 @@ export default function Navbar() {
 
   return (
     <>
-      <nav className="sticky top-0 z-10 bg-background/75 backdrop-blur-md supports-[backdrop-filter]:bg-background/60">
+      <nav className="sticky top-0 z-10 bg-background/95 backdrop-blur-md supports-[backdrop-filter]:bg-background/85">
         <div className="flex items-center justify-between gap-3 px-4 py-3">
           <SmartLink
             to="/"
@@ -66,7 +66,7 @@ export default function Navbar() {
 
           {!isMobile && (
             <div className="flex-1 flex justify-center select-none">
-              <div className="flex items-center gap-1 rounded-full border bg-card/70 p-1 shadow-sm">
+              <div className="flex items-center gap-1 rounded-full border bg-card p-1 shadow-sm">
                 {links.map((link) => (
                   <SmartLink
                     key={link.to}

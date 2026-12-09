@@ -111,7 +111,7 @@ export default function CompetenciesCarousel() {
   );
 
   return (
-    <section className="mx-auto max-w-7xl rounded-xl border bg-card/80 px-2 py-6 shadow-sm sm:px-4">
+    <section className="mx-auto max-w-7xl rounded-xl border bg-card/95 px-2 py-6 shadow-sm sm:px-4">
       <SkillSlider
         label={t.home.skills.categories.programming}
         icon={<FileBraces />}

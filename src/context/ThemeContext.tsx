@@ -40,9 +40,13 @@ const LEGACY_KEY = 'portfolio-theme-params';
 
 type StoredTheme = { mode: ThemeMode; bg: BgColorName; duoId: string };
 
-const prefersDark = () =>
-  typeof window !== 'undefined' &&
-  !!window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+const DARK_QUERY = '(prefers-color-scheme: dark)';
+
+/** Light/dark preference of the visitor's OS / browser. */
+const systemMode = (): ThemeMode =>
+  typeof window !== 'undefined' && window.matchMedia?.(DARK_QUERY).matches
+    ? 'dark'
+    : 'light';
 
 function toState(stored: Partial<StoredTheme> | null): ThemeState | null {
   if (!stored) return null;
@@ -90,12 +94,12 @@ function readInitial(): { theme: ThemeState; isRandom: boolean } {
   const choice = read(safeLocal(), CHOICE_KEY);
   if (choice) return { theme: choice, isRandom: false };
   // Normally set by the boot script in index.html before React starts.
+  // Random themes always follow the system light/dark preference.
+  const mode = systemMode();
   const session = read(safeSession(), SESSION_KEY);
-  if (session) return { theme: session, isRandom: true };
-  return {
-    theme: randomPreset(prefersDark() ? 'dark' : 'light'),
-    isRandom: true,
-  };
+  if (session && session.mode === mode)
+    return { theme: session, isRandom: true };
+  return { theme: randomPreset(mode), isRandom: true };
 }
 
 export const ThemeProvider = ({ children }: { children: ReactNode }) => {
@@ -159,9 +163,24 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
     } catch {
       /* ignore */
     }
-    setTheme((prev) => randomPreset(prev.mode, prev.duo.id));
+    setTheme((prev) => randomPreset(systemMode(), prev.duo.id));
     setIsRandom(true);
   }, []);
+
+  // While the theme is random, follow live OS light/dark switches.
+  useEffect(() => {
+    if (!isRandom) return;
+    const mq = window.matchMedia?.(DARK_QUERY);
+    if (!mq) return;
+    const onChange = () => {
+      const mode = systemMode();
+      setTheme((prev) =>
+        prev.mode === mode ? prev : randomPreset(mode, prev.duo.id)
+      );
+    };
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, [isRandom]);
 
   const value = useMemo(
     () => ({ theme, isRandom, setMode, setBg, setDuo, applyPreset, randomize }),
