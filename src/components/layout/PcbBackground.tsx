@@ -832,7 +832,7 @@ export default function PcbBackground() {
   return (
     <>
       <div
-        className="fixed inset-0 -z-10 pointer-events-none"
+        className="bg-fade-in fixed inset-0 -z-10 pointer-events-none"
         style={{
           backgroundImage:
             'radial-gradient(60rem 40rem at 0% 0%, color-mix(in oklch, var(--primary-main) 16%, transparent), transparent 70%),' +
@@ -841,7 +841,7 @@ export default function PcbBackground() {
       />
       <div
         aria-hidden="true"
-        className="fixed left-0 top-0 -z-10 pointer-events-none select-none"
+        className="bg-fade-in fixed left-0 top-0 -z-10 pointer-events-none select-none"
         style={{ contain: 'strict', width: '100vw', height: '100lvh' }}
       >
         {/* The circuit fades behind the content column (centre) and stays

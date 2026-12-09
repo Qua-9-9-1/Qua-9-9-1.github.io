@@ -1,18 +1,21 @@
 import InfiniteScroll from '../ui/infinite-scroll';
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { useIsMobile } from '../../hooks/useMediaQuery';
 import { useLanguage } from '../../context/LanguageContext';
 import { shuffleArray } from '../../utils/shuffleArray';
 import { getTechImage } from '../../utils/techImage';
 import { Mail, Linkedin, Github } from 'lucide-react';
 import { useRemoteConfig } from '../../hooks/useRemoteConfig';
-import CreditsModal from './CreditsModal';
+// Dialog code is only downloaded when the credits are opened (or hovered).
+const loadCreditsModal = () => import('./CreditsModal');
+const CreditsModal = lazy(loadCreditsModal);
 
 export default function Footer() {
   const { t } = useLanguage();
   const { config } = useRemoteConfig();
   const isMobile = useIsMobile();
   const [isCreditsModalOpen, setIsCreditsModalOpen] = useState(false);
+  const [creditsMounted, setCreditsMounted] = useState(false);
 
   const techsIcons = [
     { name: 'React', negative: false },
@@ -119,16 +122,25 @@ export default function Footer() {
           <button
             type="button"
             className="underline underline-offset-4 hover:text-primary"
-            onClick={() => setIsCreditsModalOpen(true)}
+            onClick={() => {
+              setCreditsMounted(true);
+              setIsCreditsModalOpen(true);
+            }}
+            onPointerEnter={loadCreditsModal}
+            onFocus={loadCreditsModal}
           >
             {t.layout.footer.credits.title}
           </button>
         </div>
       </div>
-      <CreditsModal
-        isOpen={isCreditsModalOpen}
-        onClose={() => setIsCreditsModalOpen(false)}
-      />
+      {creditsMounted && (
+        <Suspense fallback={null}>
+          <CreditsModal
+            isOpen={isCreditsModalOpen}
+            onClose={() => setIsCreditsModalOpen(false)}
+          />
+        </Suspense>
+      )}
     </footer>
   );
 }

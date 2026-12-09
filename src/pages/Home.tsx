@@ -1,8 +1,6 @@
 import { lazy, Suspense, type ReactNode } from 'react';
 import { useLanguage } from '../context/LanguageContext';
 import PresentationCard from '../components/home/PresentationCard';
-import CompetenciesCarousel from '../components/home/CompetenciesCarousel';
-import SkillsGraph from '../components/home/SkillsGraph';
 import SmartLink from '../components/ui/smartLink';
 import { useInView } from '../hooks/useInView';
 import { useIsMobile } from '../hooks/useMediaQuery';
@@ -13,6 +11,12 @@ import { Heart, Sparkles } from 'lucide-react';
 // (and its WebGL canvases) each time Home re-rendered.
 const HobbiesCarousel = lazy(
   () => import('../components/home/HobbiesCarousel')
+);
+
+// Only the variant for the current layout is downloaded.
+const SkillsGraph = lazy(() => import('../components/home/SkillsGraph'));
+const CompetenciesCarousel = lazy(
+  () => import('../components/home/CompetenciesCarousel')
 );
 
 const hobbiesPlaceholder = (
@@ -126,7 +130,11 @@ export default function Home() {
                 {t.home.skills.description}
                 <ProjectsLink />
               </p>
-              <SkillsGraph className="mt-4 flex-1" />
+              <Suspense
+                fallback={<div className="mt-4 min-h-[540px] flex-1" />}
+              >
+                <SkillsGraph className="mt-4 flex-1" />
+              </Suspense>
             </Panel>
             <Panel title={t.home.hobbies.title} icon={<Heart />}>
               <p className="text-sm text-muted-foreground text-pretty">
@@ -151,7 +159,9 @@ export default function Home() {
               {t.home.skills.description}
               <ProjectsLink />
             </SectionHeading>
-            <CompetenciesCarousel />
+            <Suspense fallback={<div className="min-h-[640px]" />}>
+              <CompetenciesCarousel />
+            </Suspense>
           </section>
 
           <section ref={hobbiesRef} className="max-w-7xl mx-auto px-4 py-8">

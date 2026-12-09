@@ -1,15 +1,7 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
-import ThemeModal from './ThemeModal';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
-import {
-  Menubar,
-  MenubarContent,
-  MenubarItem,
-  MenubarMenu,
-  MenubarTrigger,
-} from '../ui/menubar';
 import { useIsMobile } from '../../hooks/useMediaQuery';
 import { Menu, Palette } from 'lucide-react';
 import { useRemoteConfig } from '../../hooks/useRemoteConfig';
@@ -17,10 +9,30 @@ import SmartLink from '../ui/smartLink';
 import { Button } from '../ui/button';
 import { cn } from '../../lib/utils';
 
+// Loaded on demand: the theme dialog (Radix dialog) on first open, the burger
+// menu (Radix menubar) only on mobile.
+const loadThemeModal = () => import('./ThemeModal');
+const ThemeModal = lazy(loadThemeModal);
+const MobileMenu = lazy(() => import('./MobileMenu'));
+
+const burgerPlaceholder = (
+  <span
+    aria-hidden="true"
+    className="inline-flex size-9 items-center justify-center rounded-full border bg-background shadow-sm"
+  >
+    <Menu className="size-4" />
+  </span>
+);
+
 export default function Navbar() {
   const { t, language, setLanguage } = useLanguage();
   const { config, loading } = useRemoteConfig();
   const [isThemeModalOpen, setIsThemeModalOpen] = useState(false);
+  const [themeModalMounted, setThemeModalMounted] = useState(false);
+  const openThemeModal = () => {
+    setThemeModalMounted(true);
+    setIsThemeModalOpen(true);
+  };
   const isMobile = useIsMobile();
   const location = useLocation();
 
@@ -91,7 +103,9 @@ export default function Navbar() {
               variant="outline"
               size={isMobile ? 'icon' : 'default'}
               className="rounded-full"
-              onClick={() => setIsThemeModalOpen(true)}
+              onClick={openThemeModal}
+              onPointerEnter={loadThemeModal}
+              onFocus={loadThemeModal}
               aria-label={t.layout.navbar.theme}
             >
               <Palette className="text-primary" />
@@ -120,29 +134,9 @@ export default function Navbar() {
             </Button>
 
             {isMobile && (
-              <Menubar className="h-9 rounded-full border bg-background p-0 shadow-sm">
-                <MenubarMenu>
-                  <MenubarTrigger
-                    className="h-9 w-9 justify-center rounded-full p-0"
-                    aria-label="Menu"
-                  >
-                    <Menu className="size-4" />
-                  </MenubarTrigger>
-                  <MenubarContent align="end" alignOffset={0}>
-                    {links.map((link) => (
-                      <SmartLink key={link.to} to={link.to}>
-                        <MenubarItem
-                          className={cn(
-                            isActive(link.to) && 'font-semibold text-primary'
-                          )}
-                        >
-                          {link.label}
-                        </MenubarItem>
-                      </SmartLink>
-                    ))}
-                  </MenubarContent>
-                </MenubarMenu>
-              </Menubar>
+              <Suspense fallback={burgerPlaceholder}>
+                <MobileMenu links={links} activePath={location.pathname} />
+              </Suspense>
             )}
           </div>
         </div>
@@ -152,10 +146,14 @@ export default function Navbar() {
           className="h-0.5 bg-gradient-to-r from-brand via-brand-2 to-brand opacity-70"
         />
       </nav>
-      <ThemeModal
-        isOpen={isThemeModalOpen}
-        onClose={() => setIsThemeModalOpen(false)}
-      />
+      {themeModalMounted && (
+        <Suspense fallback={null}>
+          <ThemeModal
+            isOpen={isThemeModalOpen}
+            onClose={() => setIsThemeModalOpen(false)}
+          />
+        </Suspense>
+      )}
     </>
   );
 }

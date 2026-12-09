@@ -141,26 +141,32 @@ export default function HobbiesCarousel({
   const { t } = useLanguage();
   const isMobile = useIsMobile();
   const [api, setApi] = React.useState<CarouselApi>();
-  const [current, setCurrent] = React.useState(0);
-  const [count, setCount] = React.useState(0);
   // Pause the render loop when the carousel is scrolled out of view.
   const [rootRef, inView] = useInView<HTMLDivElement>();
 
   const items = t.home.hobbies.items;
   const total = items.length;
+  // One snap per hobby.
+  const count = total;
 
-  React.useEffect(() => {
-    if (!api) return;
-    const onSelect = () => setCurrent(api.selectedScrollSnap());
-    setCount(api.scrollSnapList().length);
-    onSelect();
-    api.on('select', onSelect);
-    api.on('reInit', onSelect);
-    return () => {
-      api.off('select', onSelect);
-      api.off('reInit', onSelect);
-    };
-  }, [api]);
+  // Current slide, read from Embla as an external store.
+  const subscribe = React.useCallback(
+    (notify: () => void) => {
+      if (!api) return () => {};
+      api.on('select', notify);
+      api.on('reInit', notify);
+      return () => {
+        api.off('select', notify);
+        api.off('reInit', notify);
+      };
+    },
+    [api]
+  );
+  const current = React.useSyncExternalStore(
+    subscribe,
+    () => api?.selectedScrollSnap() ?? 0,
+    () => 0
+  );
 
   // Warm the GLTF cache for the slides around the current one.
   React.useEffect(() => {

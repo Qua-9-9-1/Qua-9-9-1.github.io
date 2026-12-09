@@ -110,6 +110,16 @@ body {
   }
 }
 
+/* Background layers appear softly once loaded (after the first paint). */
+.bg-fade-in {
+  animation: bg-fade-in 0.8s ease-out both;
+}
+@keyframes bg-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
 /* Frosted surface for chrome/panels over the PCB background. */
 .surface-glass {
   background: color-mix(in oklch, var(--background) 82%, transparent);
