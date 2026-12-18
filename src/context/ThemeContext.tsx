@@ -8,7 +8,13 @@ import {
 } from 'react';
 import type { ReactNode } from 'react';
 import type { ThemeMode, BgColorName, ColorDuo } from '../data/themeOptions';
-import { BG_OPTIONS, DUOS, PRESETS, getThemeVars } from '../data/themeOptions';
+import {
+  BG_OPTIONS,
+  DEFAULT_THEME,
+  DUOS,
+  PRESETS,
+  getThemeVars,
+} from '../data/themeOptions';
 
 interface ThemeState {
   mode: ThemeMode;
@@ -18,25 +24,24 @@ interface ThemeState {
 
 interface ThemeContextType {
   theme: ThemeState;
-  /** true while the visitor hasn't picked anything: random theme per visit */
-  isRandom: boolean;
+  /** true while the visitor hasn't picked anything: default theme, OS brightness */
+  isDefault: boolean;
   setMode: (mode: ThemeMode) => void;
   setBg: (bg: BgColorName) => void;
   setDuo: (duoId: string) => void;
   applyPreset: (presetName: string) => void;
-  /** Pick another random preset and go back to "random on each visit". */
-  randomize: () => void;
+  /** Forget the visitor's choice and go back to the default theme. */
+  resetToDefault: () => void;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
-// Keep these keys in sync with the boot script in index.html.
+// Keep this key in sync with the boot script in index.html.
 /** Explicit visitor choice (persists across visits). */
 const CHOICE_KEY = 'portfolio-theme-choice';
-/** Theme of the current visit (random one or last change). */
-const SESSION_KEY = 'portfolio-theme-session';
-/** Pre-random-theme key: was saved automatically for everyone, ignore it. */
-const LEGACY_KEY = 'portfolio-theme-params';
+/** Obsolete keys (old automatic saves / random theme of the visit). */
+const LEGACY_LOCAL_KEY = 'portfolio-theme-params';
+const LEGACY_SESSION_KEY = 'portfolio-theme-session';
 
 type StoredTheme = { mode: ThemeMode; bg: BgColorName; duoId: string };
 
@@ -79,33 +84,24 @@ function write(storage: Storage | undefined, key: string, theme: ThemeState) {
   }
 }
 
-function randomPreset(mode: ThemeMode, excludeDuo?: string): ThemeState {
-  const pool = PRESETS.filter((p) => p.mode === mode && p.duoId !== excludeDuo);
-  const preset = pool[Math.floor(Math.random() * pool.length)] ?? PRESETS[0];
-  return toState(preset)!;
+function defaultTheme(mode: ThemeMode): ThemeState {
+  return toState({ mode, ...DEFAULT_THEME })!;
 }
 
 const safeLocal = () =>
   typeof localStorage !== 'undefined' ? localStorage : undefined;
-const safeSession = () =>
-  typeof sessionStorage !== 'undefined' ? sessionStorage : undefined;
 
-function readInitial(): { theme: ThemeState; isRandom: boolean } {
+function readInitial(): { theme: ThemeState; isDefault: boolean } {
+  // Same logic as the boot script in index.html (which runs before React).
   const choice = read(safeLocal(), CHOICE_KEY);
-  if (choice) return { theme: choice, isRandom: false };
-  // Normally set by the boot script in index.html before React starts.
-  // Random themes always follow the system light/dark preference.
-  const mode = systemMode();
-  const session = read(safeSession(), SESSION_KEY);
-  if (session && session.mode === mode)
-    return { theme: session, isRandom: true };
-  return { theme: randomPreset(mode), isRandom: true };
+  if (choice) return { theme: choice, isDefault: false };
+  return { theme: defaultTheme(systemMode()), isDefault: true };
 }
 
 export const ThemeProvider = ({ children }: { children: ReactNode }) => {
   const [initial] = useState(readInitial);
   const [theme, setTheme] = useState<ThemeState>(initial.theme);
-  const [isRandom, setIsRandom] = useState(initial.isRandom);
+  const [isDefault, setIsDefault] = useState(initial.isDefault);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -116,9 +112,9 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
     for (const [k, v] of Object.entries(getThemeVars(theme.duo, theme.mode)))
       root.style.setProperty(k, v);
 
-    write(safeSession(), SESSION_KEY, theme);
     try {
-      localStorage.removeItem(LEGACY_KEY);
+      localStorage.removeItem(LEGACY_LOCAL_KEY);
+      sessionStorage.removeItem(LEGACY_SESSION_KEY);
     } catch {
       /* ignore */
     }
@@ -131,7 +127,7 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
       write(safeLocal(), CHOICE_KEY, next);
       return next;
     });
-    setIsRandom(false);
+    setIsDefault(false);
   }, []);
 
   const setMode = useCallback(
@@ -157,34 +153,37 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
     [choose]
   );
 
-  const randomize = useCallback(() => {
+  const resetToDefault = useCallback(() => {
     try {
       localStorage.removeItem(CHOICE_KEY);
     } catch {
       /* ignore */
     }
-    setTheme((prev) => randomPreset(systemMode(), prev.duo.id));
-    setIsRandom(true);
+    setTheme(defaultTheme(systemMode()));
+    setIsDefault(true);
   }, []);
 
-  // While the theme is random, follow live OS light/dark switches.
+  // While on the default theme, follow live OS light/dark switches.
   useEffect(() => {
-    if (!isRandom) return;
+    if (!isDefault) return;
     const mq = window.matchMedia?.(DARK_QUERY);
     if (!mq) return;
-    const onChange = () => {
-      const mode = systemMode();
-      setTheme((prev) =>
-        prev.mode === mode ? prev : randomPreset(mode, prev.duo.id)
-      );
-    };
+    const onChange = () => setTheme(defaultTheme(systemMode()));
     mq.addEventListener('change', onChange);
     return () => mq.removeEventListener('change', onChange);
-  }, [isRandom]);
+  }, [isDefault]);
 
   const value = useMemo(
-    () => ({ theme, isRandom, setMode, setBg, setDuo, applyPreset, randomize }),
-    [theme, isRandom, setMode, setBg, setDuo, applyPreset, randomize]
+    () => ({
+      theme,
+      isDefault,
+      setMode,
+      setBg,
+      setDuo,
+      applyPreset,
+      resetToDefault,
+    }),
+    [theme, isDefault, setMode, setBg, setDuo, applyPreset, resetToDefault]
   );
 
   return (

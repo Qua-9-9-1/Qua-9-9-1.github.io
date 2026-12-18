@@ -3,6 +3,7 @@ export const theme_fr = {
   modeLabel: 'Luminosité',
   bg: {
     label: 'Arrière-plan',
+    moss: 'Mousse',
     neutral: 'Neutre',
     stone: 'Pierre',
     slate: 'Ardoise',
@@ -11,6 +12,7 @@ export const theme_fr = {
   },
   duo: {
     label: 'Couleur',
+    lime: 'Citron vert',
     azure: 'Azur',
     mint: 'Menthe',
     roses: 'Roses',
@@ -24,13 +26,15 @@ export const theme_fr = {
     aurora: 'Aurore',
     sunset: 'Crépuscule',
   },
-  random: 'Surprenez-moi',
-  randomActive:
-    'Un thème aléatoire est choisi à chaque visite. Choisissez-en un ci-dessous pour le garder.',
-  randomHint:
-    'Votre choix est enregistré. Cliquez sur « Surprenez-moi » pour revenir à un thème aléatoire à chaque visite.',
+  reset: 'Thème par défaut',
+  defaultActive:
+    'Thème par défaut, en clair ou sombre selon votre système. Choisissez-en un autre ci-dessous pour le garder.',
+  defaultHint:
+    'Votre choix est enregistré. Cliquez sur « Thème par défaut » pour y revenir.',
   presets: {
     label: 'Préréglages',
+    Lime: 'Citron vert',
+    Citrus: 'Agrume',
     Synthwave: 'Synthwave',
     Aurora: 'Aurore',
     Sunset: 'Crépuscule',

@@ -1,6 +1,6 @@
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
-import { DUOS, BG_OPTIONS, PRESETS } from '../../data/themeOptions';
+import { DUOS, BG_OPTIONS, PRESETS, duoColors } from '../../data/themeOptions';
 import { Button } from '../ui/button';
 import {
   Dialog,
@@ -9,7 +9,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '../ui/dialog';
-import { Sun, Moon, Dices, Check } from 'lucide-react';
+import { Sun, Moon, RotateCcw, Check } from 'lucide-react';
 import { cn } from '../../lib/utils';
 import type { ThemeMode } from '../../data/themeOptions';
 
@@ -31,8 +31,15 @@ const swatchRing =
 
 export default function ThemeModal({ isOpen, onClose }: ThemeModalProps) {
   const { t } = useLanguage();
-  const { theme, isRandom, setMode, setBg, setDuo, applyPreset, randomize } =
-    useTheme();
+  const {
+    theme,
+    isDefault,
+    setMode,
+    setBg,
+    setDuo,
+    applyPreset,
+    resetToDefault,
+  } = useTheme();
 
   const activePreset = PRESETS.find(
     (p) =>
@@ -52,19 +59,20 @@ export default function ThemeModal({ isOpen, onClose }: ThemeModalProps) {
             {t.theme.modalTitle}
           </DialogTitle>
           <DialogDescription>
-            {isRandom ? t.theme.randomActive : t.theme.randomHint}
+            {isDefault ? t.theme.defaultActive : t.theme.defaultHint}
           </DialogDescription>
         </DialogHeader>
 
         <div className="grid gap-6 py-2">
-          {/* Random */}
+          {/* Back to the default theme */}
           <Button
             variant="primary"
             className="w-full sm:w-fit"
-            onClick={randomize}
+            onClick={resetToDefault}
+            disabled={isDefault}
           >
-            <Dices />
-            {t.theme.random}
+            <RotateCcw />
+            {t.theme.reset}
           </Button>
 
           {/* Presets */}
@@ -75,7 +83,10 @@ export default function ThemeModal({ isOpen, onClose }: ThemeModalProps) {
                 const bgOption = BG_OPTIONS.find(
                   (bg) => bg.value === preset.bg
                 );
-                const duo = DUOS.find((d) => d.id === preset.duoId)!;
+                const duo = duoColors(
+                  DUOS.find((d) => d.id === preset.duoId)!,
+                  preset.mode
+                );
                 const bgColor =
                   preset.mode === 'dark'
                     ? bgOption?.darkColor
@@ -187,6 +198,7 @@ export default function ThemeModal({ isOpen, onClose }: ThemeModalProps) {
             <div className="flex flex-wrap gap-3">
               {DUOS.map((d) => {
                 const isActive = theme.duo.id === d.id;
+                const c = duoColors(d, theme.mode);
                 const label = t.theme.duo[d.id as keyof typeof t.theme.duo];
                 return (
                   <button
@@ -196,7 +208,7 @@ export default function ThemeModal({ isOpen, onClose }: ThemeModalProps) {
                     aria-label={label}
                     aria-pressed={isActive}
                     style={{
-                      background: `linear-gradient(135deg, ${d.primary} 50%, ${d.secondary} 50%)`,
+                      background: `linear-gradient(135deg, ${c.primary} 50%, ${c.secondary} 50%)`,
                     }}
                     className={cn(
                       'h-10 w-10 rounded-full border-2 border-border transition-transform hover:scale-110',
