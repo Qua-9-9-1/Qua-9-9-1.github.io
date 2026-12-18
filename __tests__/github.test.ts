@@ -8,7 +8,7 @@ describe('Service : fetchGitHubProjects', () => {
     vi.clearAllMocks();
   });
 
-  it('doit filtrer et formater correctement les dépôts GitHub', async () => {
+  it('must filter and format correctly GitHub repos', async () => {
     const mockGitHubData = [
       {
         id: 1,
@@ -23,13 +23,14 @@ describe('Service : fetchGitHubProjects', () => {
         id: 2,
         name: 'Projet_Ignoré',
         topics: ['react'],
-      }
+      },
     ];
 
-    (fetch as vi.Mock).mockResolvedValue({
-      ok: true,
-      json: async () => mockGitHubData,
-    });
+    (fetch as vi.Mock).mockImplementation(async (url: string) =>
+      url.includes('/users/')
+        ? { ok: true, json: async () => mockGitHubData }
+        : { ok: false }
+    );
 
     const projects = await fetchGitHubProjects();
 
@@ -44,6 +45,37 @@ describe('Service : fetchGitHubProjects', () => {
       ok: false,
     });
 
-    await expect(fetchGitHubProjects()).rejects.toThrow('Error fetching GitHub repositories');
+    await expect(fetchGitHubProjects()).rejects.toThrow(
+      'Error fetching GitHub repositories'
+    );
+  });
+
+  it('includes external repos from organisations and local overloads', async () => {
+    const orgRepo = {
+      id: 99,
+      name: 'Cloud-Native-DevOps',
+      description: null,
+      html_url: 'https://github.com/R-PalaceOnDanse/Cloud-Native-DevOps',
+      homepage: null,
+      topics: ['wip', 'devops'],
+      default_branch: 'main',
+      owner: { login: 'R-PalaceOnDanse' },
+    };
+
+    (fetch as vi.Mock).mockImplementation(async (url: string) =>
+      url.includes('/users/')
+        ? { ok: true, json: async () => [] }
+        : { ok: true, json: async () => orgRepo }
+    );
+
+    const projects = await fetchGitHubProjects();
+
+    expect(projects).toHaveLength(1);
+    // Status overridden locally (completed), not taken from the repo's `wip` topic.
+    expect(projects[0].status).toBe('completed');
+    expect(projects[0].topics).toEqual(['devops']);
+    expect(projects[0].imageUrls[0]).toContain(
+      'R-PalaceOnDanse/Cloud-Native-DevOps/main'
+    );
   });
 });
