@@ -1,0 +1,69 @@
+/* Moss: greenish blacks / creams of the GitHub profile README (default). */
+:root[data-bg='moss'] {
+  --radius: 0.625rem;
+  --background: #f1f3ea;
+  --foreground: #1c2116;
+  --card: #f8f9f4;
+  --card-foreground: #1c2116;
+  --popover: #f8f9f4;
+  --popover-foreground: #1c2116;
+  --primary: #1c2116;
+  --primary-foreground: #f8f9f4;
+  --secondary: #e3e7d8;
+  --secondary-foreground: #1c2116;
+  --muted: #e3e7d8;
+  --muted-foreground: #5c6550;
+  --accent: #e3e7d8;
+  --accent-foreground: #1c2116;
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: #d3d9c4;
+  --input: #d3d9c4;
+  --ring: #7f8873;
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: #f8f9f4;
+  --sidebar-foreground: #1c2116;
+  --sidebar-primary: #1c2116;
+  --sidebar-primary-foreground: #f8f9f4;
+  --sidebar-accent: #e3e7d8;
+  --sidebar-accent-foreground: #1c2116;
+  --sidebar-border: #d3d9c4;
+  --sidebar-ring: #7f8873;
+}
+
+:root[data-bg='moss'].dark {
+  --background: #0b0d0a;
+  --foreground: #e7ecdf;
+  --card: #141a0f;
+  --card-foreground: #e7ecdf;
+  --popover: #141a0f;
+  --popover-foreground: #e7ecdf;
+  --primary: #e7ecdf;
+  --primary-foreground: #141a0f;
+  --secondary: #1f2818;
+  --secondary-foreground: #e7ecdf;
+  --muted: #1f2818;
+  --muted-foreground: #8a937e;
+  --accent: #1f2818;
+  --accent-foreground: #e7ecdf;
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: #7f8873;
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: #141a0f;
+  --sidebar-foreground: #e7ecdf;
+  --sidebar-primary: #c6f135;
+  --sidebar-primary-foreground: #141a0f;
+  --sidebar-accent: #1f2818;
+  --sidebar-accent-foreground: #e7ecdf;
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: #7f8873;
+}

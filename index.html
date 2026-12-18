@@ -21,45 +21,26 @@
     <script>
       // Picks and applies the theme before the first paint (no flash).
       // - an explicit visitor choice (localStorage) wins;
-      // - otherwise the theme of this visit (sessionStorage) is kept on reload,
-      //   as long as it still matches the OS light/dark preference;
-      // - otherwise a random preset matching the OS light/dark preference.
-      // Keep the storage keys in sync with src/context/ThemeContext.tsx.
+      // - otherwise the default theme, in the OS light/dark preference.
+      // Keep the storage key in sync with src/context/ThemeContext.tsx.
       // The data below is injected at build time from src/data/themeOptions.ts.
       (function () {
         var D = /*__THEME_BOOT_DATA__*/ null;
         if (!D) return;
         var r = document.documentElement;
-        var mode =
-          window.matchMedia &&
-          window.matchMedia('(prefers-color-scheme: dark)').matches
-            ? 'dark'
-            : 'light';
-        function read(store, key) {
-          try {
-            var t = JSON.parse(store.getItem(key));
-            return t && D.vars[t.duoId] && t.bg && t.mode ? t : null;
-          } catch (e) {
-            return null;
-          }
-        }
-        var t = read(localStorage, 'portfolio-theme-choice');
-        if (!t) {
-          t = read(sessionStorage, 'portfolio-theme-session');
-          if (t && t.mode !== mode) t = null;
-        }
-        if (!t) {
-          var pool = D.presets.filter(function (p) {
-            return p.mode === mode;
-          });
-          t = pool[Math.floor(Math.random() * pool.length)] || D.presets[0];
-          t = { mode: t.mode, bg: t.bg, duoId: t.duoId };
-          try {
-            sessionStorage.setItem(
-              'portfolio-theme-session',
-              JSON.stringify(t)
-            );
-          } catch (e) {}
+        var t = null;
+        try {
+          t = JSON.parse(localStorage.getItem('portfolio-theme-choice'));
+        } catch (e) {}
+        if (!(t && D.vars[t.duoId] && t.bg && t.mode)) {
+          var dark =
+            window.matchMedia &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches;
+          t = {
+            mode: dark ? 'dark' : 'light',
+            bg: D.defaultTheme.bg,
+            duoId: D.defaultTheme.duoId,
+          };
         }
         r.setAttribute('data-theme', t.mode);
         r.setAttribute('data-bg', t.bg);

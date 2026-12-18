@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react';
 import path from 'node:path';
 import { buildThemeBootData } from './src/data/themeOptions';
 
-// Injects presets + precomputed (contrast-checked) colours into the inline
+// Injects the default theme + precomputed (contrast-checked) colours into the inline
 // boot script of index.html, so themeOptions.ts stays the single source.
 function themeBootPlugin(): Plugin {
   return {

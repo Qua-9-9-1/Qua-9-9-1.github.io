@@ -3,6 +3,7 @@ export const theme_en = {
   modeLabel: 'Brightness',
   bg: {
     label: 'Background',
+    moss: 'Moss',
     neutral: 'Neutral',
     stone: 'Stone',
     slate: 'Slate',
@@ -11,6 +12,7 @@ export const theme_en = {
   },
   duo: {
     label: 'Color',
+    lime: 'Lime',
     azure: 'Azure',
     mint: 'Mint',
     roses: 'Roses',
@@ -24,13 +26,14 @@ export const theme_en = {
     aurora: 'Aurora',
     sunset: 'Sunset',
   },
-  random: 'Surprise me',
-  randomActive:
-    'A random theme is picked on each visit. Choose one below to keep it.',
-  randomHint:
-    'Your choice is saved. Click "Surprise me" to go back to a random theme on each visit.',
+  reset: 'Default theme',
+  defaultActive:
+    'Default theme, light or dark following your system. Choose another one below to keep it.',
+  defaultHint: 'Your choice is saved. Click "Default theme" to go back to it.',
   presets: {
     label: 'Presets',
+    Lime: 'Lime',
+    Citrus: 'Citrus',
     Synthwave: 'Synthwave',
     Aurora: 'Aurora',
     Sunset: 'Sunset',

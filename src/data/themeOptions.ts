@@ -1,12 +1,23 @@
 import { ensureContrast, readableOn } from '../utils/ColorUtils';
 
 export type ThemeMode = 'light' | 'dark';
-export type BgColorName = 'neutral' | 'stone' | 'zinc' | 'gray' | 'slate';
+export type BgColorName =
+  'moss' | 'neutral' | 'stone' | 'zinc' | 'gray' | 'slate';
 
 export interface ColorDuo {
   id: string;
   primary: string;
   secondary: string;
+  /** Optional raw colours for light mode (otherwise primary/secondary). */
+  light?: { primary: string; secondary: string };
+}
+
+/** Raw duo colours actually used in a given mode. */
+export function duoColors(
+  duo: ColorDuo,
+  mode: ThemeMode
+): { primary: string; secondary: string } {
+  return mode === 'light' && duo.light ? duo.light : duo;
 }
 
 export interface BgOption {
@@ -24,6 +35,8 @@ export interface Preset {
 
 // Swatch colours shown in the theme modal (= --background of each theme file).
 export const BG_OPTIONS: BgOption[] = [
+  // Greenish blacks / creams of the GitHub profile README.
+  { value: 'moss', lightColor: '#f1f3ea', darkColor: '#0b0d0a' },
   {
     value: 'neutral',
     lightColor: 'oklch(0.975 0 0)',
@@ -57,6 +70,13 @@ export const BG_OPTIONS: BgOption[] = [
  * Text and solid fills use contrast-corrected variants, see getThemeVars.
  */
 export const DUOS: ColorDuo[] = [
+  // Lime of the GitHub profile README (dark / light SVG variants).
+  {
+    id: 'lime',
+    primary: '#c6f135',
+    secondary: '#a3d121',
+    light: { primary: '#7cb305', secondary: '#4d7000' },
+  },
   { id: 'azure', primary: '#1d8cf8', secondary: '#0a5da5' },
   { id: 'mint', primary: '#00c3a0', secondary: '#0e7c69' },
   { id: 'roses', primary: '#f5364f', secondary: '#b02a48' },
@@ -73,6 +93,9 @@ export const DUOS: ColorDuo[] = [
 ];
 
 export const PRESETS: Preset[] = [
+  // Default theme (README look), one per brightness.
+  { id: 'Lime', mode: 'dark', bg: 'moss', duoId: 'lime' },
+  { id: 'Citrus', mode: 'light', bg: 'moss', duoId: 'lime' },
   // Dark
   { id: 'Developer', mode: 'dark', bg: 'zinc', duoId: 'azure' },
   { id: 'Midnight', mode: 'dark', bg: 'slate', duoId: 'lilac' },
@@ -92,6 +115,12 @@ export const PRESETS: Preset[] = [
   { id: 'Sakura', mode: 'light', bg: 'neutral', duoId: 'roses' },
 ];
 
+/** Theme used until the visitor picks one; brightness follows the OS. */
+export const DEFAULT_THEME: { bg: BgColorName; duoId: string } = {
+  bg: 'moss',
+  duoId: 'lime',
+};
+
 // Reference surfaces the coloured text has to read on (cards/backgrounds).
 const LIGHT_SURFACE = '#f1f1f3';
 const DARK_SURFACE = '#27272a';
@@ -107,11 +136,12 @@ export function getThemeVars(
   mode: ThemeMode
 ): Record<string, string> {
   const surface = mode === 'dark' ? DARK_SURFACE : LIGHT_SURFACE;
-  const primaryInk = ensureContrast(duo.primary, surface, 4.5);
-  const secondaryInk = ensureContrast(duo.secondary, surface, 4.5);
+  const { primary, secondary } = duoColors(duo, mode);
+  const primaryInk = ensureContrast(primary, surface, 4.5);
+  const secondaryInk = ensureContrast(secondary, surface, 4.5);
   return {
-    '--primary-main': duo.primary,
-    '--secondary-main': duo.secondary,
+    '--primary-main': primary,
+    '--secondary-main': secondary,
     '--primary-ink': primaryInk,
     '--secondary-ink': secondaryInk,
     '--on-primary': readableOn(primaryInk),
@@ -128,13 +158,5 @@ export function buildThemeBootData() {
       dark: getThemeVars(duo, 'dark'),
     };
   }
-  return {
-    presets: PRESETS.map(({ id, mode, bg, duoId }) => ({
-      id,
-      mode,
-      bg,
-      duoId,
-    })),
-    vars,
-  };
+  return { defaultTheme: DEFAULT_THEME, vars };
 }

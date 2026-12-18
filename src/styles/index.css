@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 /* Background themes are bundled (scoped by html[data-bg]) instead of being
    injected at runtime: no extra request and no flash of unstyled theme. */
+@import './themes/moss.css';
 @import './themes/neutral.css';
 @import './themes/stone.css';
 @import './themes/zinc.css';

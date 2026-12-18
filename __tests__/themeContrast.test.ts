@@ -3,6 +3,7 @@ import {
   DUOS,
   PRESETS,
   BG_OPTIONS,
+  DEFAULT_THEME,
   getThemeVars,
   buildThemeBootData,
 } from '../src/data/themeOptions';
@@ -51,5 +52,14 @@ describe('Theme colours', () => {
       expect(data.vars[duo.id].light['--primary-ink']).toMatch(/^#/);
       expect(data.vars[duo.id].dark['--primary-ink']).toMatch(/^#/);
     }
+  });
+
+  it('default theme exists and keeps the README lime in each mode', () => {
+    expect(DUOS.some((d) => d.id === DEFAULT_THEME.duoId)).toBe(true);
+    expect(BG_OPTIONS.some((b) => b.value === DEFAULT_THEME.bg)).toBe(true);
+    expect(buildThemeBootData().defaultTheme).toEqual(DEFAULT_THEME);
+    const lime = DUOS.find((d) => d.id === 'lime')!;
+    expect(getThemeVars(lime, 'dark')['--primary-main']).toBe('#c6f135');
+    expect(getThemeVars(lime, 'light')['--primary-main']).toBe('#7cb305');
   });
 });
