@@ -20,6 +20,10 @@ export const TOPIC_TO_CATEGORY: Record<string, string> = {
   semaphore: 'devops',
   azure: 'devops',
   aws: 'devops',
+  gcp: 'devops',
+  'google-cloud': 'devops',
+  terraform: 'devops',
+  helm: 'devops',
 
   react: 'web',
   nestjs: 'web',

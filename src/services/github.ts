@@ -6,11 +6,29 @@ interface ExtraRepo {
   fullName: string;
   status?: ProjectStatus;
   description?: string;
+  /** Replaces the repo topics (categories of the projects filter). */
   topics?: string[];
+  /** Local images (public/) used instead of the repo's cover.* files. */
+  imageUrls?: string[];
 }
 
 const EXTRA_REPOS: ExtraRepo[] = [
-  { fullName: 'R-PalaceOnDanse/Cloud-Native-DevOps', status: 'completed' },
+  {
+    fullName: 'R-PalaceOnDanse/Cloud-Native-DevOps',
+    status: 'completed',
+    // High-level, DevOps and Web categories.
+    topics: [
+      'typescript',
+      'terraform',
+      'kubernetes',
+      'helm',
+      'gcp',
+      'github-actions',
+      'firebase',
+      'vite',
+    ],
+    imageUrls: ['./projects/cloud-native-devops.webp'],
+  },
 ];
 
 const META_TOPICS = [
@@ -72,17 +90,20 @@ const toProject = (repo: GitHubRepo): Project => {
 /** Fetches the explicitly listed external repos; a failing one is skipped, not fatal. */
 const fetchExtraRepos = async (): Promise<Project[]> => {
   const results = await Promise.allSettled(
-    EXTRA_REPOS.map(async ({ fullName, status, description, topics }) => {
-      const res = await fetch(`https://api.github.com/repos/${fullName}`);
-      if (!res.ok) throw new Error(`Error fetching ${fullName}`);
-      const project = toProject((await res.json()) as GitHubRepo);
-      return {
-        ...project,
-        ...(status && { status }),
-        ...(description && { description }),
-        ...(topics && { topics }),
-      };
-    })
+    EXTRA_REPOS.map(
+      async ({ fullName, status, description, topics, imageUrls }) => {
+        const res = await fetch(`https://api.github.com/repos/${fullName}`);
+        if (!res.ok) throw new Error(`Error fetching ${fullName}`);
+        const project = toProject((await res.json()) as GitHubRepo);
+        return {
+          ...project,
+          ...(status && { status }),
+          ...(description && { description }),
+          ...(topics && { topics }),
+          ...(imageUrls && { imageUrls }),
+        };
+      }
+    )
   );
   return results.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []));
 };

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { fetchGitHubProjects } from '../src/services/github';
+import { TOPIC_TO_CATEGORY } from '../src/data/topicCategories';
 
 global.fetch = vi.fn();
 
@@ -73,9 +74,14 @@ describe('Service : fetchGitHubProjects', () => {
     expect(projects).toHaveLength(1);
     // Status overridden locally (completed), not taken from the repo's `wip` topic.
     expect(projects[0].status).toBe('completed');
-    expect(projects[0].topics).toEqual(['devops']);
-    expect(projects[0].imageUrls[0]).toContain(
-      'R-PalaceOnDanse/Cloud-Native-DevOps/main'
+    // Topics and cover image overridden locally too (the org repo is not
+    // modified): high-level, DevOps and web categories, image in public/.
+    const categories = new Set(
+      projects[0].topics.map((t) => TOPIC_TO_CATEGORY[t])
     );
+    expect(categories).toEqual(new Set(['highlevel', 'devops', 'web']));
+    expect(projects[0].imageUrls).toEqual([
+      './projects/cloud-native-devops.webp',
+    ]);
   });
 });
