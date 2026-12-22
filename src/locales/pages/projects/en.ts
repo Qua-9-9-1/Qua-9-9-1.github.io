@@ -3,6 +3,8 @@ export const projects_en = {
   loadingError: 'Trouble loading projects: ',
   title: 'My Projects',
   ballsInstructions: 'Drag the balls here to filter projects by category',
+  chipsHint: 'Tap a category to filter projects',
+  showAll: 'Show all',
   categories: {
     all: 'All projects',
     filter: 'Projects containing:',

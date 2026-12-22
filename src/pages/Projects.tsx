@@ -1,15 +1,72 @@
-import { useState, useMemo } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
+import type { CSSProperties } from 'react';
 import { useProjects } from '../hooks/useGithubProjects';
 import { useLanguage } from '../context/LanguageContext';
+import { useIsMobile } from '../hooks/useMediaQuery';
 import ProjectList from '../components/projects/ProjectList';
 import LoadingContent from '../components/home/LoadingContent';
-import PhysicsFilterScene from '../components/projects/PhysicsFilterScene';
 import { TOPIC_TO_CATEGORY, getCategoryColor } from '../data/topicCategories';
+import { loadPhysicsScene, PHYSICS_MIN_WIDTH } from '../lib/routePreload';
+import { cn } from '../lib/utils';
+
+// The physics engine is heavy: the list is shown right away and the scene
+// arrives when its chunk is ready (desktop only; mobile gets plain chips).
+const PhysicsFilterScene = lazy(loadPhysicsScene);
+
+const chipStyle = (cat: string, active = true): CSSProperties => {
+  const color = getCategoryColor(cat);
+  return active
+    ? {
+        borderColor: `color-mix(in oklch, ${color} 55%, transparent)`,
+        background: `color-mix(in oklch, ${color} 16%, var(--card))`,
+      }
+    : {};
+};
+
+function Dot({ cat, className }: { cat: string; className?: string }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn('size-2.5 shrink-0 rounded-full', className)}
+      style={{ background: getCategoryColor(cat) }}
+    />
+  );
+}
+
+/** Static look-alike of the physics scene while its chunk downloads. */
+function ScenePlaceholder({
+  categories,
+  hint,
+}: {
+  categories: string[];
+  hint: string;
+}) {
+  return (
+    <div aria-hidden="true" className="absolute inset-0 flex items-end">
+      <div className="flex flex-1 flex-wrap items-end justify-evenly gap-2 px-6 pb-5">
+        {categories.map((cat) => (
+          <span
+            key={cat}
+            className="size-14 animate-pulse rounded-full opacity-70 shadow-inner"
+            style={{ background: getCategoryColor(cat) }}
+          />
+        ))}
+      </div>
+      <div className="flex mb-2 mr-0.5 h-[50%] w-[21%] min-w-48 items-center justify-center rounded-tl-2xl border-l-4 border-t border-primary/50 bg-primary/5 p-6 text-center text-muted-foreground">
+        {hint}
+      </div>
+    </div>
+  );
+}
 
 export default function ProjectsPage() {
   const { projects, loading, error } = useProjects();
   const { t } = useLanguage();
+  const isMobile = useIsMobile(PHYSICS_MIN_WIDTH);
   const [selectedTechnos, setSelectedTechnos] = useState<string[]>([]);
+
+  const categoryLabel = (cat: string) =>
+    t.projects.categories[cat as keyof typeof t.projects.categories] ?? cat;
 
   const allCategories = useMemo(() => {
     if (!projects) return [];
@@ -32,6 +89,11 @@ export default function ProjectsPage() {
     );
   }, [projects, selectedTechnos]);
 
+  const toggle = (cat: string) =>
+    setSelectedTechnos((prev) =>
+      prev.includes(cat) ? prev.filter((c) => c !== cat) : [...prev, cat].sort()
+    );
+
   if (loading) return <LoadingContent />;
   if (error)
     return (
@@ -42,19 +104,70 @@ export default function ProjectsPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-[1600px] flex-col p-4 sm:px-6">
-      <div
-        style={{ touchAction: 'none' }}
-        className="relative mb-8 h-[clamp(280px,42vh,460px)] w-full overflow-hidden rounded-2xl border bg-card shadow-sm"
-      >
+      {isMobile ? (
+        // Mobile: tappable chips instead of the physics scene (no 840 kB
+        // download, and easier with a thumb).
+        <section className="mb-8 rounded-2xl border bg-card p-4 shadow-sm">
+          <p className="mb-3 text-sm text-muted-foreground">
+            {t.projects.chipsHint}
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {allCategories.map((cat) => {
+              const active = selectedTechnos.includes(cat);
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => toggle(cat)}
+                  className={cn(
+                    'inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors',
+                    active
+                      ? 'text-foreground shadow-sm'
+                      : 'bg-muted/40 text-muted-foreground'
+                  )}
+                  style={chipStyle(cat, active)}
+                >
+                  <Dot cat={cat} className={cn(!active && 'opacity-60')} />
+                  {categoryLabel(cat)}
+                </button>
+              );
+            })}
+            {selectedTechnos.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setSelectedTechnos([])}
+                className="rounded-full px-3 py-1.5 text-sm font-medium text-primary underline underline-offset-4"
+              >
+                {t.projects.showAll}
+              </button>
+            )}
+          </div>
+        </section>
+      ) : (
         <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand to-brand-2"
-        />
-        <PhysicsFilterScene
-          technos={allCategories}
-          onFilterChange={setSelectedTechnos}
-        />
-      </div>
+          style={{ touchAction: 'none' }}
+          className="relative mb-8 h-[clamp(280px,42vh,460px)] w-full overflow-hidden rounded-2xl border bg-card shadow-sm"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 top-0 z-10 h-1 bg-gradient-to-r from-brand to-brand-2"
+          />
+          <Suspense
+            fallback={
+              <ScenePlaceholder
+                categories={allCategories}
+                hint={t.projects.ballsInstructions}
+              />
+            }
+          >
+            <PhysicsFilterScene
+              technos={allCategories}
+              onFilterChange={setSelectedTechnos}
+            />
+          </Suspense>
+        </div>
+      )}
 
       <div className="w-full">
         <div className="mb-6 flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -63,23 +176,17 @@ export default function ProjectsPage() {
               ? t.projects.categories.all
               : t.projects.categories.filter}
           </h2>
-          {selectedTechnos.map((cat) => (
-            <span
-              key={cat}
-              className="inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1 text-sm font-medium shadow-sm"
-              style={{
-                borderColor: `color-mix(in oklch, ${getCategoryColor(cat)} 45%, transparent)`,
-                background: `color-mix(in oklch, ${getCategoryColor(cat)} 14%, var(--card))`,
-              }}
-            >
+          {!isMobile &&
+            selectedTechnos.map((cat) => (
               <span
-                aria-hidden="true"
-                className="size-2.5 rounded-full"
-                style={{ background: getCategoryColor(cat) }}
-              />
-              {t.projects.categories[cat as keyof typeof t.projects.categories]}
-            </span>
-          ))}
+                key={cat}
+                className="inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1 text-sm font-medium shadow-sm"
+                style={chipStyle(cat)}
+              >
+                <Dot cat={cat} />
+                {categoryLabel(cat)}
+              </span>
+            ))}
           <span className="ml-auto rounded-full border bg-card px-3 py-1 text-sm tabular-nums text-muted-foreground shadow-sm">
             {filteredProjects.length}
           </span>

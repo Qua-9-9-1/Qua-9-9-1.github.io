@@ -4,6 +4,8 @@ export const projects_fr = {
   title: 'Mes projets',
   ballsInstructions:
     'Glissez les boules ici pour filtrer les projets par catégorie',
+  chipsHint: 'Touchez une catégorie pour filtrer les projets',
+  showAll: 'Tout afficher',
   categories: {
     all: 'Tous les projets',
     filter: 'Projets contenant :',

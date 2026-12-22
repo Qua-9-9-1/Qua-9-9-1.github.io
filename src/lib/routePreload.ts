@@ -4,8 +4,18 @@ export const loadProjects = () => import('../pages/Projects');
 export const loadContact = () => import('../pages/Contact');
 export const loadNoContent = () => import('../pages/NoContent');
 
+/** Physics filter (~840 kB gzip of wasm/three): desktop only, after the list. */
+export const loadPhysicsScene = () =>
+  import('../components/projects/PhysicsFilterScene');
+/** Same breakpoint as useIsMobile(): below it, plain chips replace physics. */
+export const PHYSICS_MIN_WIDTH = 900;
+
 const preloaders: Record<string, () => Promise<unknown>> = {
-  '/projects': loadProjects,
+  '/projects': () =>
+    Promise.all([
+      loadProjects(),
+      window.innerWidth >= PHYSICS_MIN_WIDTH ? loadPhysicsScene() : null,
+    ]),
   '/contact': loadContact,
 };
 
