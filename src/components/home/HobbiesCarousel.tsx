@@ -26,6 +26,7 @@ const HOBBY_SCENES: Scene3DProps[] = [
     models: [
       {
         url: '/models/laptop/scene.glb',
+        screen: { material: 'display' },
         position: [1.8, -2.0, 1.8],
         rotation: [0.4, 3.1, 0.2],
         scale: 3.9,

@@ -1,6 +1,7 @@
 import { useGLTF } from '@react-three/drei';
 import { useLayoutEffect } from 'react';
 import type * as THREE from 'three';
+import ScreenTexture, { type ScreenOptions } from './ScreenTexture';
 
 type Model3DProps = {
   url: string;
@@ -8,6 +9,8 @@ type Model3DProps = {
   rotation?: [number, number, number];
   scale?: number | [number, number, number];
   wireframe?: boolean;
+  /** Animated code editor on the model's screen material. */
+  screen?: ScreenOptions;
 };
 
 export default function Model3D({
@@ -16,6 +19,7 @@ export default function Model3D({
   rotation,
   scale,
   wireframe = false,
+  screen,
 }: Model3DProps) {
   const { scene } = useGLTF(url);
 
@@ -34,11 +38,14 @@ export default function Model3D({
   }, [scene, wireframe]);
 
   return (
-    <primitive
-      object={scene}
-      position={position}
-      rotation={rotation}
-      scale={scale}
-    />
+    <>
+      <primitive
+        object={scene}
+        position={position}
+        rotation={rotation}
+        scale={scale}
+      />
+      {screen && <ScreenTexture scene={scene} {...screen} />}
+    </>
   );
 }

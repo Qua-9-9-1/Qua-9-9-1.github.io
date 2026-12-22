@@ -3,6 +3,7 @@ import { OrbitControls } from '@react-three/drei';
 import { Suspense } from 'react';
 import Model3D from './3DModel';
 import Shape3D from './3DShape';
+import type { ScreenOptions } from './ScreenTexture';
 
 type ModelProps = {
   url: string;
@@ -10,6 +11,7 @@ type ModelProps = {
   rotation?: [number, number, number];
   scale?: number | [number, number, number];
   wireframe?: boolean;
+  screen?: ScreenOptions;
 };
 
 type ShapeProps = {
