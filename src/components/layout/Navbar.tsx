@@ -162,7 +162,7 @@ export default function Navbar() {
         {/* Thin brand-coloured line under the bar */}
         <div
           aria-hidden="true"
-          className="h-0.5 bg-gradient-to-r from-brand via-brand-2 to-brand opacity-70"
+          className="h-0.5 bg-gradient-to-r from-brand via-brand-3 to-brand opacity-70"
         />
       </nav>
       {themeModalMounted && (

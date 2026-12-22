@@ -1,8 +1,8 @@
-import { ensureContrast, readableOn } from '../utils/ColorUtils';
+import { ensureContrast, readableOn, rotateHue } from '../utils/ColorUtils';
 
 export type ThemeMode = 'light' | 'dark';
 export type BgColorName =
-  'moss' | 'neutral' | 'stone' | 'zinc' | 'gray' | 'slate';
+  'steel' | 'moss' | 'neutral' | 'stone' | 'zinc' | 'gray' | 'slate';
 
 export interface ColorDuo {
   id: string;
@@ -10,7 +10,15 @@ export interface ColorDuo {
   secondary: string;
   /** Optional raw colours for light mode (otherwise primary/secondary). */
   light?: { primary: string; secondary: string };
+  /**
+   * Hue shift (degrees, OKLCH) from primary to the accent colour:
+   * a neighbouring hue, used sparingly (gradients, highlights, pulses).
+   */
+  accentShift?: number;
 }
+
+/** Default primary → accent hue shift: a neighbouring hue. */
+const ACCENT_SHIFT = 50;
 
 /** Raw duo colours actually used in a given mode. */
 export function duoColors(
@@ -35,6 +43,8 @@ export interface Preset {
 
 // Swatch colours shown in the theme modal (= --background of each theme file).
 export const BG_OPTIONS: BgOption[] = [
+  // Soft blue-grey (default): lets the lime stand out.
+  { value: 'steel', lightColor: '#eef1f5', darkColor: '#0e1217' },
   // Greenish blacks / creams of the GitHub profile README.
   { value: 'moss', lightColor: '#f1f3ea', darkColor: '#0b0d0a' },
   {
@@ -79,23 +89,34 @@ export const DUOS: ColorDuo[] = [
   },
   { id: 'azure', primary: '#1d8cf8', secondary: '#0a5da5' },
   { id: 'mint', primary: '#00c3a0', secondary: '#0e7c69' },
-  { id: 'roses', primary: '#f5364f', secondary: '#b02a48' },
-  { id: 'saffron', primary: '#f7b731', secondary: '#e07b1a' },
-  { id: 'coral', primary: '#f97f51', secondary: '#c2410c' },
+  // accentShift -50: the +50 side would be a dull orange / olive.
+  { id: 'roses', primary: '#f5364f', secondary: '#b02a48', accentShift: -50 },
+  {
+    id: 'saffron',
+    primary: '#f7b731',
+    secondary: '#e07b1a',
+    accentShift: -50,
+  },
+  { id: 'coral', primary: '#f97f51', secondary: '#c2410c', accentShift: -50 },
   { id: 'lilac', primary: '#9b51e0', secondary: '#6d3fc0' },
   { id: 'laser', primary: '#22d32f', secondary: '#13863c' },
-  { id: 'mocha', primary: '#a47a48', secondary: '#6b4f2e' },
+  { id: 'mocha', primary: '#a47a48', secondary: '#6b4f2e', accentShift: -50 },
   { id: 'gray', primary: '#8a8a8a', secondary: '#5b5b5b' },
   // Two-hue duos: nicer gradients.
   { id: 'synthwave', primary: '#ff4fd8', secondary: '#7b5cff' },
   { id: 'aurora', primary: '#2dd4bf', secondary: '#6366f1' },
-  { id: 'sunset', primary: '#fb7185', secondary: '#f59e0b' },
+  {
+    id: 'sunset',
+    primary: '#fb7185',
+    secondary: '#f59e0b',
+    accentShift: -50,
+  },
 ];
 
 export const PRESETS: Preset[] = [
   // Default theme (README look), one per brightness.
-  { id: 'Lime', mode: 'dark', bg: 'moss', duoId: 'lime' },
-  { id: 'Citrus', mode: 'light', bg: 'moss', duoId: 'lime' },
+  { id: 'Lime', mode: 'dark', bg: 'steel', duoId: 'lime' },
+  { id: 'Citrus', mode: 'light', bg: 'steel', duoId: 'lime' },
   // Dark
   { id: 'Developer', mode: 'dark', bg: 'zinc', duoId: 'azure' },
   { id: 'Midnight', mode: 'dark', bg: 'slate', duoId: 'lilac' },
@@ -117,7 +138,7 @@ export const PRESETS: Preset[] = [
 
 /** Theme used until the visitor picks one; brightness follows the OS. */
 export const DEFAULT_THEME: { bg: BgColorName; duoId: string } = {
-  bg: 'moss',
+  bg: 'steel',
   duoId: 'lime',
 };
 
@@ -130,6 +151,7 @@ const DARK_SURFACE = '#27272a';
  *  --primary-main / --secondary-main : raw colours (decoration)
  *  --primary-ink / --secondary-ink   : same hue, ≥ 4.5:1 on the surfaces
  *  --on-primary / --on-secondary     : readable text on the ink colours
+ *  --accent-main / --accent-ink      : neighbouring hue of primary
  */
 export function getThemeVars(
   duo: ColorDuo,
@@ -137,13 +159,17 @@ export function getThemeVars(
 ): Record<string, string> {
   const surface = mode === 'dark' ? DARK_SURFACE : LIGHT_SURFACE;
   const { primary, secondary } = duoColors(duo, mode);
+  const accent = rotateHue(primary, duo.accentShift ?? ACCENT_SHIFT);
   const primaryInk = ensureContrast(primary, surface, 4.5);
   const secondaryInk = ensureContrast(secondary, surface, 4.5);
+  const accentInk = ensureContrast(accent, surface, 4.5);
   return {
     '--primary-main': primary,
     '--secondary-main': secondary,
+    '--accent-main': accent,
     '--primary-ink': primaryInk,
     '--secondary-ink': secondaryInk,
+    '--accent-ink': accentInk,
     '--on-primary': readableOn(primaryInk),
     '--on-secondary': readableOn(secondaryInk),
   };

@@ -31,7 +31,7 @@ export default function Contact() {
   return (
     <div className="flex w-full flex-col items-center justify-center p-4 py-12">
       <Card className="w-full max-w-xl shadow-xl overflow-hidden">
-        <div className="h-1.5 bg-gradient-to-r from-brand to-brand-2" />
+        <div className="h-1.5 bg-gradient-to-r from-brand to-brand-3" />
         <CardContent className="py-10 px-6 sm:px-8 flex flex-col items-center gap-8">
           <CardTitle className="text-3xl font-extrabold tracking-tight text-center text-gradient-brand py-1">
             {t.contact.title}

@@ -354,9 +354,10 @@ function readPalette(): Palette {
     cs.getPropertyValue('--primary-main').trim(),
     [29, 140, 248]
   );
+  // Pulses alternate between primary and its neighbouring-hue accent.
   const secondary = cssColorToRgb(
-    cs.getPropertyValue('--secondary-main').trim(),
-    [10, 93, 165]
+    cs.getPropertyValue('--accent-main').trim(),
+    [164, 105, 230]
   );
   const dark = root.classList.contains('dark');
   return {
@@ -836,7 +837,7 @@ export default function PcbBackground() {
         style={{
           backgroundImage:
             'radial-gradient(60rem 40rem at 0% 0%, color-mix(in oklch, var(--primary-main) 16%, transparent), transparent 70%),' +
-            'radial-gradient(50rem 40rem at 100% 100%, color-mix(in oklch, var(--secondary-main) 14%, transparent), transparent 70%)',
+            'radial-gradient(50rem 40rem at 100% 100%, color-mix(in oklch, var(--accent-main) 14%, transparent), transparent 70%)',
         }}
       />
       <div

@@ -1,0 +1,69 @@
+/* Steel: soft blue-grey (default). Cool neutrals make the lime stand out. */
+:root[data-bg='steel'] {
+  --radius: 0.625rem;
+  --background: #eef1f5;
+  --foreground: #161c24;
+  --card: #f8fafc;
+  --card-foreground: #161c24;
+  --popover: #f8fafc;
+  --popover-foreground: #161c24;
+  --primary: #161c24;
+  --primary-foreground: #f8fafc;
+  --secondary: #e1e6ed;
+  --secondary-foreground: #161c24;
+  --muted: #e1e6ed;
+  --muted-foreground: #556172;
+  --accent: #e1e6ed;
+  --accent-foreground: #161c24;
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: #d0d7e1;
+  --input: #d0d7e1;
+  --ring: #7a8696;
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: #f8fafc;
+  --sidebar-foreground: #161c24;
+  --sidebar-primary: #161c24;
+  --sidebar-primary-foreground: #f8fafc;
+  --sidebar-accent: #e1e6ed;
+  --sidebar-accent-foreground: #161c24;
+  --sidebar-border: #d0d7e1;
+  --sidebar-ring: #7a8696;
+}
+
+:root[data-bg='steel'].dark {
+  --background: #0e1217;
+  --foreground: #e4e8ee;
+  --card: #161c23;
+  --card-foreground: #e4e8ee;
+  --popover: #161c23;
+  --popover-foreground: #e4e8ee;
+  --primary: #e4e8ee;
+  --primary-foreground: #161c23;
+  --secondary: #212932;
+  --secondary-foreground: #e4e8ee;
+  --muted: #212932;
+  --muted-foreground: #8b95a3;
+  --accent: #212932;
+  --accent-foreground: #e4e8ee;
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: #6b7685;
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: #161c23;
+  --sidebar-foreground: #e4e8ee;
+  --sidebar-primary: #c6f135;
+  --sidebar-primary-foreground: #161c23;
+  --sidebar-accent: #212932;
+  --sidebar-accent-foreground: #e4e8ee;
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: #6b7685;
+}

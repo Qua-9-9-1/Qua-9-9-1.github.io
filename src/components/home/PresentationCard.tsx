@@ -113,7 +113,7 @@ export default function PresentationCard() {
           src={`https://github.com/${config.github_user}.png?size=320`}
           alt={`@${config.github_user}`}
         />
-        <AvatarFallback className="bg-gradient-to-br from-brand to-brand-2">
+        <AvatarFallback className="bg-gradient-to-br from-brand to-brand-3">
           <img src="/logo.svg" alt="" className="w-1/2 h-1/2" />
         </AvatarFallback>
       </Avatar>
@@ -202,7 +202,7 @@ export default function PresentationCard() {
     <div className="max-w-7xl mx-auto px-4 pb-8">
       {isMobile ? (
         <Card className="w-full max-w-md mx-auto shadow-lg overflow-hidden">
-          <div className="h-1.5 bg-gradient-to-r from-brand to-brand-2" />
+          <div className="h-1.5 bg-gradient-to-r from-brand to-brand-3" />
           <CardContent className="pt-8 pb-8 px-6 space-y-6">
             <div className="flex justify-center">{avatar}</div>
             {identity}
@@ -213,7 +213,7 @@ export default function PresentationCard() {
         </Card>
       ) : (
         <Card className="w-full shadow-xl overflow-hidden">
-          <div className="h-1.5 bg-gradient-to-r from-brand to-brand-2" />
+          <div className="h-1.5 bg-gradient-to-r from-brand to-brand-3" />
           <CardContent className="p-0">
             <div className="grid grid-cols-[340px_1fr]">
               <div className="p-8 space-y-6 flex flex-col items-center justify-center bg-muted/30 border-r">

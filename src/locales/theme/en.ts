@@ -3,6 +3,7 @@ export const theme_en = {
   modeLabel: 'Brightness',
   bg: {
     label: 'Background',
+    steel: 'Steel',
     moss: 'Moss',
     neutral: 'Neutral',
     stone: 'Stone',

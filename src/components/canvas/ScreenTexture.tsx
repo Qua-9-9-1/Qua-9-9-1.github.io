@@ -83,7 +83,7 @@ function draw(
 ) {
   const c = {
     keyword: cssVar('--primary-main', '#7ee787'),
-    register: cssVar('--secondary-main', '#a5d6ff'),
+    register: cssVar('--accent-main', '#a5d6ff'),
     directive: '#d2a8ff',
     label: '#ffa657',
     string: '#a5d6ff',

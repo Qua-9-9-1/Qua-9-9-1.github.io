@@ -118,6 +118,15 @@ function oklchToHex(L: number, C: number, H: number): string {
 }
 
 /**
+ * Same OKLCH lightness and chroma as `hex`, hue rotated by `degrees`
+ * (chroma reduced if needed to stay in the sRGB gamut).
+ */
+export function rotateHue(hex: string, degrees: number): string {
+  const [L, C, H] = rgbToOklch(hexToRgb(hex));
+  return oklchToHex(L, C, H + (degrees * Math.PI) / 180);
+}
+
+/**
  * Returns `hex` with its OKLCH lightness shifted (hue kept) just enough to
  * reach `target` contrast against `bg`. Unchanged if it already passes.
  */

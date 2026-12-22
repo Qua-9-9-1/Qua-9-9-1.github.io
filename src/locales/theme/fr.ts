@@ -3,6 +3,7 @@ export const theme_fr = {
   modeLabel: 'Luminosité',
   bg: {
     label: 'Arrière-plan',
+    steel: 'Acier',
     moss: 'Mousse',
     neutral: 'Neutre',
     stone: 'Pierre',

@@ -123,7 +123,7 @@ export default function ProjectCard({ project }: { project: Project }) {
         <div className="relative aspect-video overflow-hidden rounded-lg border bg-muted">
           {!imageSrc || imgFailed ? (
             // Local placeholder (no third-party request, matches the theme).
-            <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-brand/25 via-muted to-brand-2/25">
+            <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-brand/25 via-muted to-brand-3/25">
               <span className="text-5xl font-black tracking-tight text-primary/70 select-none">
                 {project.name.slice(0, 2).toUpperCase()}
               </span>

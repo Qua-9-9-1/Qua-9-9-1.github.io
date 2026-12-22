@@ -41,7 +41,7 @@ function SectionHeading({
       </h2>
       <div
         aria-hidden="true"
-        className="mx-auto mt-3 h-1 w-12 rounded-full bg-gradient-to-r from-brand to-brand-2"
+        className="mx-auto mt-3 h-1 w-12 rounded-full bg-gradient-to-r from-brand to-brand-3"
       />
       {children && (
         <p className="mx-auto mt-4 max-w-3xl w-fit rounded-xl surface-glass px-4 py-2 text-foreground/80 text-pretty">
@@ -65,7 +65,7 @@ function Panel({
     <article className="relative flex flex-col overflow-hidden rounded-2xl border bg-card p-6 shadow-sm">
       <div
         aria-hidden="true"
-        className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand to-brand-2"
+        className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-brand to-brand-3"
       />
       <h2 className="mb-2 flex items-center gap-2.5 text-2xl font-bold tracking-tight">
         <span className="inline-flex size-9 items-center justify-center rounded-xl bg-primary/12 text-primary [&_svg]:size-5">
@@ -108,7 +108,7 @@ export default function Home() {
         </h1>
         <div
           aria-hidden="true"
-          className="mt-4 mx-auto h-1 w-40 max-w-full rounded-full bg-gradient-to-r from-brand to-brand-2 relative z-2"
+          className="mt-4 mx-auto h-1 w-40 max-w-full rounded-full bg-gradient-to-r from-brand to-brand-3 relative z-2"
         />
         <h2 className="mt-8 text-xl md:text-2xl font-semibold text-foreground/80 text-legible">
           {t.home.about}

@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 /* Background themes are bundled (scoped by html[data-bg]) instead of being
    injected at runtime: no extra request and no flash of unstyled theme. */
+@import './themes/steel.css';
 @import './themes/moss.css';
 @import './themes/neutral.css';
 @import './themes/stone.css';
@@ -74,7 +75,7 @@ body {
   background-image: linear-gradient(
     100deg,
     var(--primary-ink) 10%,
-    var(--secondary-ink) 90%
+    var(--accent-ink) 90%
   );
   -webkit-background-clip: text;
   background-clip: text;
@@ -116,9 +117,9 @@ body {
   background: conic-gradient(
     from var(--halo-angle, 0deg),
     var(--primary-main),
-    var(--secondary-main),
+    var(--accent-main),
     var(--primary-main),
-    var(--secondary-main),
+    var(--accent-main),
     var(--primary-main)
   );
   animation: avatar-halo-spin 4s linear infinite;
@@ -170,7 +171,7 @@ body {
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--primary-main);
+  background: var(--accent-main);
 }
 
 :root {
@@ -187,6 +188,8 @@ body {
   --secondary-main: #0a5da5;
   --primary-ink: #0a6ed1;
   --secondary-ink: #0a5da5;
+  --accent-main: #a469e6;
+  --accent-ink: #8a4fd6;
   --on-primary: #ffffff;
   --on-secondary: #ffffff;
   --background: oklch(1 0 0);
@@ -245,6 +248,10 @@ body {
   /* brand / brand-2 = raw duo colours, for decoration only. */
   --color-brand: var(--primary-main);
   --color-brand-2: var(--secondary-main);
+  /* brand-3 / highlight = neighbouring-hue accent (raw / text-safe).
+     Use sparingly: gradient ends, highlighted words, pulses. */
+  --color-brand-3: var(--accent-main);
+  --color-highlight: var(--accent-ink);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);

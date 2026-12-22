@@ -56,7 +56,7 @@ export function FormatedText({ text, ...props }: Props) {
           break;
         case !!match[12]:
           elements.push(
-            <span key={key++} className="text-secondary font-bold">
+            <span key={key++} className="text-highlight font-bold">
               {match[13]}
             </span>
           );

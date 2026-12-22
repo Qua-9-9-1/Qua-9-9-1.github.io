@@ -151,7 +151,7 @@ export default function ProjectsPage() {
         >
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 top-0 z-10 h-1 bg-gradient-to-r from-brand to-brand-2"
+            className="pointer-events-none absolute inset-x-0 top-0 z-10 h-1 bg-gradient-to-r from-brand to-brand-3"
           />
           <Suspense
             fallback={

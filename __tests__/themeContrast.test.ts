@@ -22,6 +22,9 @@ describe('Theme colours', () => {
         expect(
           contrastRatio(vars['--secondary-ink'], SURFACES[mode])
         ).toBeGreaterThanOrEqual(4.5);
+        expect(
+          contrastRatio(vars['--accent-ink'], SURFACES[mode])
+        ).toBeGreaterThanOrEqual(4.5);
         // Text drawn on top of a solid primary / secondary fill.
         expect(
           contrastRatio(vars['--on-primary'], vars['--primary-ink'])
@@ -61,5 +64,12 @@ describe('Theme colours', () => {
     const lime = DUOS.find((d) => d.id === 'lime')!;
     expect(getThemeVars(lime, 'dark')['--primary-main']).toBe('#c6f135');
     expect(getThemeVars(lime, 'light')['--primary-main']).toBe('#7cb305');
+  });
+
+  it('accent is a neighbouring hue, distinct from primary', () => {
+    for (const duo of DUOS.filter((d) => d.id !== 'gray')) {
+      const vars = getThemeVars(duo, 'dark');
+      expect(vars['--accent-main']).not.toBe(vars['--primary-main']);
+    }
   });
 });
