@@ -13,6 +13,10 @@ import { Button } from '../ui/button';
 import { useState } from 'react';
 import { ExternalLink, Github } from 'lucide-react';
 import { cn } from '../../lib/utils';
+import {
+  TOPIC_TO_CATEGORY,
+  getCategoryColor,
+} from '../../data/topicCategories';
 
 // Soft, tinted status badges: readable in light and dark (the previous solid
 // yellow/green fills with white text were ~1.5–2.5:1).
@@ -48,6 +52,13 @@ export default function ProjectCard({ project }: { project: Project }) {
     }
   };
 
+  // Unique categories of the project, in a stable order.
+  const categories = [
+    ...new Set(
+      project.topics.map((topic) => TOPIC_TO_CATEGORY[topic]).filter(Boolean)
+    ),
+  ].sort();
+
   const imageSrc =
     project.imageUrls && project.imageUrls.length > 0
       ? project.imageUrls[imgIndex]
@@ -55,10 +66,10 @@ export default function ProjectCard({ project }: { project: Project }) {
 
   return (
     <Card className="group flex flex-col h-full overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-primary/10 hover:border-primary/40">
-      <CardHeader className="space-y-3 pb-4">
+      <CardHeader className="flex-1 space-y-3 pb-4">
         <div className="flex items-start justify-between gap-3">
           <CardTitle
-            className="text-xl font-semibold leading-tight text-primary truncate"
+            className="text-xl font-semibold leading-tight min-w-0 text-primary line-clamp-2 break-words"
             title={project.name}
           >
             {project.name}
@@ -76,6 +87,32 @@ export default function ProjectCard({ project }: { project: Project }) {
         <CardDescription className="text-sm leading-relaxed text-muted-foreground line-clamp-3 min-h-[3.9rem]">
           {project.description}
         </CardDescription>
+        {categories.length > 0 && (
+          <ul className="flex flex-wrap gap-1.5">
+            {categories.map((cat) => {
+              const color = getCategoryColor(cat);
+              return (
+                <li
+                  key={cat}
+                  className="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium text-foreground/85"
+                  style={{
+                    borderColor: `color-mix(in oklch, ${color} 45%, transparent)`,
+                    background: `color-mix(in oklch, ${color} 12%, transparent)`,
+                  }}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="size-2 rounded-full"
+                    style={{ background: color }}
+                  />
+                  {t.projects.categories[
+                    cat as keyof typeof t.projects.categories
+                  ] ?? cat}
+                </li>
+              );
+            })}
+          </ul>
+        )}
       </CardHeader>
 
       <CardContent className="pb-0">
