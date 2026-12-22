@@ -118,12 +118,13 @@ function oklchToHex(L: number, C: number, H: number): string {
 }
 
 /**
- * Same OKLCH lightness and chroma as `hex`, hue rotated by `degrees`
- * (chroma reduced if needed to stay in the sRGB gamut).
+ * Same OKLCH chroma as `hex`, hue rotated by `degrees` and lightness
+ * shifted by `dL` (chroma reduced if needed to stay in the sRGB gamut).
  */
-export function rotateHue(hex: string, degrees: number): string {
+export function rotateHue(hex: string, degrees: number, dL = 0): string {
   const [L, C, H] = rgbToOklch(hexToRgb(hex));
-  return oklchToHex(L, C, H + (degrees * Math.PI) / 180);
+  const l = Math.min(1, Math.max(0, L + dL));
+  return oklchToHex(l, C, H + (degrees * Math.PI) / 180);
 }
 
 /**

@@ -17,8 +17,10 @@ export interface ColorDuo {
   accentShift?: number;
 }
 
-/** Default primary → accent hue shift: a neighbouring hue. */
-const ACCENT_SHIFT = 50;
+/** Default primary → accent hue shift: a close, slightly darker hue. */
+const ACCENT_SHIFT = 20;
+/** OKLCH lightness offset of the accent (darker than primary). */
+const ACCENT_DARKEN = -0.12;
 
 /** Raw duo colours actually used in a given mode. */
 export function duoColors(
@@ -89,18 +91,18 @@ export const DUOS: ColorDuo[] = [
   },
   { id: 'azure', primary: '#1d8cf8', secondary: '#0a5da5' },
   { id: 'mint', primary: '#00c3a0', secondary: '#0e7c69' },
-  // accentShift -50: the +50 side would be a dull orange / olive.
-  { id: 'roses', primary: '#f5364f', secondary: '#b02a48', accentShift: -50 },
+  // accentShift -20: the other side drifts to a dull orange / olive.
+  { id: 'roses', primary: '#f5364f', secondary: '#b02a48', accentShift: -20 },
   {
     id: 'saffron',
     primary: '#f7b731',
     secondary: '#e07b1a',
-    accentShift: -50,
+    accentShift: -20,
   },
-  { id: 'coral', primary: '#f97f51', secondary: '#c2410c', accentShift: -50 },
+  { id: 'coral', primary: '#f97f51', secondary: '#c2410c', accentShift: -20 },
   { id: 'lilac', primary: '#9b51e0', secondary: '#6d3fc0' },
   { id: 'laser', primary: '#22d32f', secondary: '#13863c' },
-  { id: 'mocha', primary: '#a47a48', secondary: '#6b4f2e', accentShift: -50 },
+  { id: 'mocha', primary: '#a47a48', secondary: '#6b4f2e', accentShift: -20 },
   { id: 'gray', primary: '#8a8a8a', secondary: '#5b5b5b' },
   // Two-hue duos: nicer gradients.
   { id: 'synthwave', primary: '#ff4fd8', secondary: '#7b5cff' },
@@ -109,7 +111,7 @@ export const DUOS: ColorDuo[] = [
     id: 'sunset',
     primary: '#fb7185',
     secondary: '#f59e0b',
-    accentShift: -50,
+    accentShift: -20,
   },
 ];
 
@@ -159,7 +161,11 @@ export function getThemeVars(
 ): Record<string, string> {
   const surface = mode === 'dark' ? DARK_SURFACE : LIGHT_SURFACE;
   const { primary, secondary } = duoColors(duo, mode);
-  const accent = rotateHue(primary, duo.accentShift ?? ACCENT_SHIFT);
+  const accent = rotateHue(
+    primary,
+    duo.accentShift ?? ACCENT_SHIFT,
+    ACCENT_DARKEN
+  );
   const primaryInk = ensureContrast(primary, surface, 4.5);
   const secondaryInk = ensureContrast(secondary, surface, 4.5);
   const accentInk = ensureContrast(accent, surface, 4.5);

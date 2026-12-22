@@ -357,7 +357,7 @@ function readPalette(): Palette {
   // Pulses alternate between primary and its neighbouring-hue accent.
   const secondary = cssColorToRgb(
     cs.getPropertyValue('--accent-main').trim(),
-    [164, 105, 230]
+    [74, 87, 209]
   );
   const dark = root.classList.contains('dark');
   return {
