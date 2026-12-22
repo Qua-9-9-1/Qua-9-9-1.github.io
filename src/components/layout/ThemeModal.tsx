@@ -1,6 +1,13 @@
 import { useTheme } from '../../context/ThemeContext';
 import { useLanguage } from '../../context/LanguageContext';
-import { DUOS, BG_OPTIONS, PRESETS, duoColors } from '../../data/themeOptions';
+import {
+  DUOS,
+  BG_OPTIONS,
+  PRESETS,
+  duoColors,
+  duoAccent,
+} from '../../data/themeOptions';
+import { readableOn } from '../../utils/ColorUtils';
 import { Button } from '../ui/button';
 import {
   Dialog,
@@ -28,6 +35,11 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
 
 const swatchRing =
   'ring-2 ring-primary ring-offset-2 ring-offset-card border-transparent';
+
+/* Round swatches: a 1px inner edge drawn over the fill (box-shadow inset)
+   instead of a border, so the colour never bleeds around the circle. */
+const roundSwatch =
+  'relative rounded-full shadow-[inset_0_0_0_1px_color-mix(in_oklch,var(--foreground)_22%,transparent)] transition-transform hover:scale-110';
 
 export default function ThemeModal({ isOpen, onClose }: ThemeModalProps) {
   const { t } = useLanguage();
@@ -83,10 +95,9 @@ export default function ThemeModal({ isOpen, onClose }: ThemeModalProps) {
                 const bgOption = BG_OPTIONS.find(
                   (bg) => bg.value === preset.bg
                 );
-                const duo = duoColors(
-                  DUOS.find((d) => d.id === preset.duoId)!,
-                  preset.mode
-                );
+                const presetDuo = DUOS.find((d) => d.id === preset.duoId)!;
+                const primary = duoColors(presetDuo, preset.mode).primary;
+                const accent = duoAccent(presetDuo, preset.mode);
                 const bgColor =
                   preset.mode === 'dark'
                     ? bgOption?.darkColor
@@ -106,7 +117,7 @@ export default function ThemeModal({ isOpen, onClose }: ThemeModalProps) {
                     <span
                       className="h-1.5 w-full rounded-full"
                       style={{
-                        background: `linear-gradient(90deg, ${duo.primary}, ${duo.secondary})`,
+                        background: `linear-gradient(90deg, ${primary}, ${accent})`,
                       }}
                     />
                     <span
@@ -182,7 +193,8 @@ export default function ThemeModal({ isOpen, onClose }: ThemeModalProps) {
                       aria-pressed={isActive}
                       style={{ background: bgColor }}
                       className={cn(
-                        'h-9 w-9 rounded-full border-2 border-foreground/25 transition-transform hover:scale-110',
+                        'size-9',
+                        roundSwatch,
                         isActive && swatchRing
                       )}
                     />
@@ -198,7 +210,8 @@ export default function ThemeModal({ isOpen, onClose }: ThemeModalProps) {
             <div className="flex flex-wrap gap-3">
               {DUOS.map((d) => {
                 const isActive = theme.duo.id === d.id;
-                const c = duoColors(d, theme.mode);
+                const primary = duoColors(d, theme.mode).primary;
+                const accent = duoAccent(d, theme.mode);
                 const label = t.theme.duo[d.id as keyof typeof t.theme.duo];
                 return (
                   <button
@@ -208,13 +221,22 @@ export default function ThemeModal({ isOpen, onClose }: ThemeModalProps) {
                     aria-label={label}
                     aria-pressed={isActive}
                     style={{
-                      background: `linear-gradient(135deg, ${c.primary} 50%, ${c.secondary} 50%)`,
+                      background: `linear-gradient(135deg, ${primary} 25%, ${accent} 85%)`,
                     }}
                     className={cn(
-                      'h-10 w-10 rounded-full border-2 border-border transition-transform hover:scale-110',
+                      'size-10 grid place-items-center',
+                      roundSwatch,
                       isActive && swatchRing
                     )}
-                  />
+                  >
+                    {isActive && (
+                      <Check
+                        className="size-4"
+                        strokeWidth={3}
+                        style={{ color: readableOn(primary) }}
+                      />
+                    )}
+                  </button>
                 );
               })}
             </div>

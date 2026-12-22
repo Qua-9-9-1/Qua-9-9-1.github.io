@@ -30,6 +30,15 @@ export function duoColors(
   return mode === 'light' && duo.light ? duo.light : duo;
 }
 
+/** Raw accent colour (neighbouring, darker hue of primary) in a given mode. */
+export function duoAccent(duo: ColorDuo, mode: ThemeMode): string {
+  return rotateHue(
+    duoColors(duo, mode).primary,
+    duo.accentShift ?? ACCENT_SHIFT,
+    ACCENT_DARKEN
+  );
+}
+
 export interface BgOption {
   value: BgColorName;
   lightColor: string;
@@ -161,11 +170,7 @@ export function getThemeVars(
 ): Record<string, string> {
   const surface = mode === 'dark' ? DARK_SURFACE : LIGHT_SURFACE;
   const { primary, secondary } = duoColors(duo, mode);
-  const accent = rotateHue(
-    primary,
-    duo.accentShift ?? ACCENT_SHIFT,
-    ACCENT_DARKEN
-  );
+  const accent = duoAccent(duo, mode);
   const primaryInk = ensureContrast(primary, surface, 4.5);
   const secondaryInk = ensureContrast(secondary, surface, 4.5);
   const accentInk = ensureContrast(accent, surface, 4.5);
