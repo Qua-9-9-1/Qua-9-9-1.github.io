@@ -3,9 +3,11 @@ export const TOPIC_TO_CATEGORY: Record<string, string> = {
   cpp: 'lowlevel',
   rust: 'lowlevel',
   assembly: 'lowlevel',
+  'arm-assembly': 'lowlevel',
 
   ruby: 'highlevel',
   python: 'highlevel',
+  pyhton: 'highlevel', // typo used as a topic on one repo
   typescript: 'highlevel',
   javascript: 'highlevel',
   haskell: 'highlevel',

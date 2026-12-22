@@ -17,6 +17,7 @@ import {
   TOPIC_TO_CATEGORY,
   getCategoryColor,
 } from '../../data/topicCategories';
+import { getProjectLanguages } from '../../data/languages';
 
 // Soft, tinted status badges: readable in light and dark (the previous solid
 // yellow/green fills with white text were ~1.5–2.5:1).
@@ -58,6 +59,7 @@ export default function ProjectCard({ project }: { project: Project }) {
       project.topics.map((topic) => TOPIC_TO_CATEGORY[topic]).filter(Boolean)
     ),
   ].sort();
+  const languages = getProjectLanguages(project.topics);
 
   const imageSrc =
     project.imageUrls && project.imageUrls.length > 0
@@ -144,6 +146,28 @@ export default function ProjectCard({ project }: { project: Project }) {
                 }
               }}
             />
+          )}
+          {languages.length > 0 && (
+            <ul
+              aria-label="Languages"
+              className="absolute bottom-2 right-2 flex items-center gap-1.5 rounded-full border bg-background/80 px-2 py-1 shadow-sm backdrop-blur-sm"
+            >
+              {languages.map((lang) => (
+                <li key={lang.label} title={lang.label} className="flex">
+                  <img
+                    src={lang.src}
+                    alt={lang.label}
+                    width={18}
+                    height={18}
+                    loading="lazy"
+                    className={cn(
+                      'size-[18px] object-contain',
+                      lang.negative && 'img-negative'
+                    )}
+                  />
+                </li>
+              ))}
+            </ul>
           )}
         </div>
       </CardContent>
