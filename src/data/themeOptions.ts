@@ -115,7 +115,6 @@ export const DUOS: ColorDuo[] = [
   { id: 'gray', primary: '#8a8a8a', secondary: '#5b5b5b' },
   // Two-hue duos: nicer gradients.
   { id: 'synthwave', primary: '#ff4fd8', secondary: '#7b5cff' },
-  { id: 'aurora', primary: '#2dd4bf', secondary: '#6366f1' },
   {
     id: 'sunset',
     primary: '#fb7185',
@@ -136,14 +135,13 @@ export const PRESETS: Preset[] = [
   { id: 'Owl', mode: 'dark', bg: 'stone', duoId: 'mint' },
   { id: 'Wooden', mode: 'dark', bg: 'stone', duoId: 'saffron' },
   { id: 'Synthwave', mode: 'dark', bg: 'slate', duoId: 'synthwave' },
-  { id: 'Aurora', mode: 'dark', bg: 'zinc', duoId: 'aurora' },
   // Light
   { id: 'Minimalist', mode: 'light', bg: 'neutral', duoId: 'azure' },
   { id: 'Coffee', mode: 'light', bg: 'stone', duoId: 'mocha' },
   { id: 'ColorBlind', mode: 'light', bg: 'zinc', duoId: 'gray' },
   { id: 'Vector', mode: 'light', bg: 'stone', duoId: 'coral' },
   { id: 'Sunset', mode: 'light', bg: 'stone', duoId: 'sunset' },
-  { id: 'Lagoon', mode: 'light', bg: 'slate', duoId: 'aurora' },
+  { id: 'Lagoon', mode: 'light', bg: 'slate', duoId: 'mint' },
   { id: 'Sakura', mode: 'light', bg: 'neutral', duoId: 'roses' },
 ];
 
