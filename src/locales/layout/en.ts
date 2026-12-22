@@ -7,6 +7,8 @@ export const layout_en = {
     pages: 'Pages',
     options: 'Options',
     theme: 'Theme',
+    toDark: 'Switch to dark mode',
+    toLight: 'Switch to light mode',
     home: 'Home',
     projects: 'Projects',
     contact: 'Contact',

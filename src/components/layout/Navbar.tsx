@@ -3,7 +3,8 @@ import { useLocation } from 'react-router-dom';
 import { useLanguage } from '../../context/LanguageContext';
 import { Avatar, AvatarFallback, AvatarImage } from '../ui/avatar';
 import { useIsMobile } from '../../hooks/useMediaQuery';
-import { Menu, Palette } from 'lucide-react';
+import { Menu, Moon, Palette, Sun } from 'lucide-react';
+import { useTheme } from '../../context/ThemeContext';
 import { useRemoteConfig } from '../../hooks/useRemoteConfig';
 import SmartLink from '../ui/smartLink';
 import { Button } from '../ui/button';
@@ -27,6 +28,8 @@ const burgerPlaceholder = (
 export default function Navbar() {
   const { t, language, setLanguage } = useLanguage();
   const { config, loading } = useRemoteConfig();
+  const { theme, setMode } = useTheme();
+  const isDark = theme.mode === 'dark';
   const [isThemeModalOpen, setIsThemeModalOpen] = useState(false);
   const [themeModalMounted, setThemeModalMounted] = useState(false);
   const openThemeModal = () => {
@@ -110,6 +113,22 @@ export default function Navbar() {
             >
               <Palette className="text-primary" />
               {!isMobile && t.layout.navbar.theme}
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              className="rounded-full"
+              onClick={() => setMode(isDark ? 'light' : 'dark')}
+              aria-label={
+                isDark ? t.layout.navbar.toLight : t.layout.navbar.toDark
+              }
+              title={isDark ? t.layout.navbar.toLight : t.layout.navbar.toDark}
+            >
+              {isDark ? (
+                <Sun className="text-primary" />
+              ) : (
+                <Moon className="text-primary" />
+              )}
             </Button>
             <Button
               variant="outline"
