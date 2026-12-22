@@ -23,6 +23,8 @@ export const home_en = {
     },
     my_projects: 'my projects',
     check_on_web: 'Check on web',
+    linked_to: 'linked to',
+    no_links: 'no direct link with the other technologies',
     graph_hint:
       'Hover a technology to see its links · drag it around · click to learn more',
   },

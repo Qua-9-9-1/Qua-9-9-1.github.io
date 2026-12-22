@@ -232,6 +232,33 @@ const snapshot = (sim: Sim): Layout => ({
   clusters: sim.clusters.map((c) => ({ x: c.x, y: c.y, R: c.R })),
 });
 
+function InfoChip({
+  node,
+}: {
+  node: { name: string; negative: boolean; domain: number };
+}) {
+  const color = SKILL_DOMAINS[node.domain].color;
+  return (
+    <span
+      className="inline-flex items-center gap-1.5 rounded-full border bg-card px-2 py-0.5 text-xs font-medium"
+      style={{ borderColor: `color-mix(in oklch, ${color} 55%, transparent)` }}
+    >
+      <img
+        src={getTechImage(node.name)}
+        alt=""
+        width={14}
+        height={14}
+        loading="lazy"
+        className={cn(
+          'size-3.5 object-contain',
+          node.negative && 'img-negative'
+        )}
+      />
+      {node.name}
+    </span>
+  );
+}
+
 export default function SkillsGraph({ className }: { className?: string }) {
   const { t } = useLanguage();
   const boxRef = useRef<HTMLDivElement>(null);
@@ -439,7 +466,9 @@ export default function SkillsGraph({ className }: { className?: string }) {
               const p = layout.nodes[i];
               const lit = isLit(i);
               const focus = i === active;
-              const showName = active >= 0 ? lit : hoveredDomain === n.domain;
+              // Only the hovered tech is named on the graph (neighbours are
+              // listed in the info bar below: no overlapping labels).
+              const showName = focus;
               return (
                 <a
                   key={n.name}
@@ -501,9 +530,45 @@ export default function SkillsGraph({ className }: { className?: string }) {
           </>
         )}
       </div>
-      <p className="mt-2 text-center text-xs text-muted-foreground">
-        {t.home.skills.graph_hint}
-      </p>
+      {/* Info bar: links of the hovered tech / techs of the hovered domain. */}
+      <div
+        aria-live="polite"
+        className="mt-3 flex min-h-[4.25rem] flex-wrap content-center items-center justify-center gap-1.5 rounded-xl border bg-muted/40 px-3 py-2 text-center"
+      >
+        {active >= 0 ? (
+          <>
+            <span className="mr-1 text-sm font-semibold">
+              {graph.nodes[active].name}
+            </span>
+            {graph.neighbours[active].size > 0 ? (
+              <>
+                <span className="mr-1 text-xs text-muted-foreground">
+                  {t.home.skills.linked_to}
+                </span>
+                {[...graph.neighbours[active]]
+                  .sort((a, b) =>
+                    graph.nodes[a].name.localeCompare(graph.nodes[b].name)
+                  )
+                  .map((k) => (
+                    <InfoChip key={k} node={graph.nodes[k]} />
+                  ))}
+              </>
+            ) : (
+              <span className="text-xs text-muted-foreground">
+                {t.home.skills.no_links}
+              </span>
+            )}
+          </>
+        ) : hoveredDomain >= 0 ? (
+          graph.nodes
+            .filter((n) => n.domain === hoveredDomain)
+            .map((n) => <InfoChip key={n.name} node={n} />)
+        ) : (
+          <span className="text-xs text-muted-foreground">
+            {t.home.skills.graph_hint}
+          </span>
+        )}
+      </div>
     </div>
   );
 }

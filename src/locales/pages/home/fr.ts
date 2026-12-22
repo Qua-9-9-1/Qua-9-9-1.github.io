@@ -24,6 +24,8 @@ export const home_fr = {
     },
     my_projects: 'mes projets',
     check_on_web: `Rechercher sur le web`,
+    linked_to: 'lié à',
+    no_links: 'pas de lien direct avec les autres technos',
     graph_hint:
       'Survolez une techno pour voir ses liens · glissez-la pour la déplacer · cliquez pour en savoir plus',
   },
