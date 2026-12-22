@@ -27,9 +27,8 @@ const HOBBY_SCENES: Scene3DProps[] = [
       {
         url: '/models/laptop/scene.glb',
         screen: { material: 'display' },
-        position: [1.8, -2.0, 1.8],
-        rotation: [0.4, 3.1, 0.2],
-        scale: 3.9,
+        fit: 4,
+        rotation: [0.15, Math.PI, 0],
       },
     ],
   },
@@ -38,9 +37,8 @@ const HOBBY_SCENES: Scene3DProps[] = [
     models: [
       {
         url: '/models/multimeter/scene.glb',
-        position: [0, 0, 0],
-        rotation: [67.5, 3.3, 0],
-        scale: 0.25,
+        fit: 3.8,
+        rotation: [0.7, 0, 0],
       },
     ],
   },
@@ -49,9 +47,8 @@ const HOBBY_SCENES: Scene3DProps[] = [
     models: [
       {
         url: '/models/controller/scene.glb',
-        position: [0, 0, -0.5],
-        rotation: [-11.3, -45.0, 0],
-        scale: 0.08,
+        fit: 4.2,
+        rotation: [0.3, 0, 0],
       },
     ],
   },
@@ -60,9 +57,8 @@ const HOBBY_SCENES: Scene3DProps[] = [
     models: [
       {
         url: '/models/MIDI_keyboard/scene.glb',
-        position: [0, 0, 0],
-        rotation: [-11.3, 11.3, 0],
-        scale: 0.01,
+        fit: 4.3,
+        rotation: [0.5, 0, 0],
       },
     ],
   },
@@ -71,9 +67,8 @@ const HOBBY_SCENES: Scene3DProps[] = [
     models: [
       {
         url: '/models/graphic_tablet/scene.glb',
-        position: [0, 0, 0],
-        rotation: [11.3, 0, 0],
-        scale: 0.8,
+        fit: 3.9,
+        rotation: [0.6, 0, 0],
       },
     ],
   },
@@ -113,13 +108,15 @@ const HOBBY_SCENES: Scene3DProps[] = [
     models: [
       {
         url: '/models/video_camera/scene.glb',
-        position: [35, -2, -5],
-        rotation: [0, 0, 0],
-        scale: 10,
+        fit: 3.7,
+        rotation: [0, -0.8, 0],
       },
     ],
   },
 ];
+
+// Slightly above the models: three-quarter view while swaying.
+const CAMERA: [number, number, number] = [0, 1.8, 5];
 
 const wrap = (i: number, n: number) => ((i % n) + n) % n;
 
@@ -189,6 +186,7 @@ export default function HobbiesCarousel({
     if (!isMounted(index)) return sceneFallback;
     return (
       <Scene3D
+        cameraPosition={CAMERA}
         {...scene}
         autoRotate
         frameloop={index === current && inView ? 'always' : 'demand'}

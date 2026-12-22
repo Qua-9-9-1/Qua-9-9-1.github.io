@@ -7,29 +7,32 @@ import * as THREE from 'three';
  * where a snippet is typed out in a loop, highlighted with the theme colours.
  */
 
-const CODE = `#include "portfolio.hpp"
+const CODE = `; hello.asm — x86-64 Linux (NASM)
+section .data
+  msg db "Hi, I'm Quentin!", 10
+  len equ $ - msg
 
-// Qua-9-9-1 — low-level & web
-struct Dev {
-  std::string name = "Quentin";
-  bool loves_low_level = true;
-  int coffee = 42;
-};
+section .text
+  global _start
+_start:
+  mov rax, 1        ; sys_write
+  mov rdi, 1        ; stdout
+  lea rsi, [rel msg]
+  mov rdx, len
+  syscall
+  mov rax, 60       ; sys_exit
+  xor rdi, rdi
+  syscall`;
 
-int main() {
-  Dev me;
-  while (me.loves_low_level)
-    build_cool_stuff(me);
-}`;
-
-const KEYWORDS =
-  /\b(#include|struct|int|bool|return|while|true|false|std|string)\b/g;
-
+const MNEMONICS =
+  /^(mov|lea|xor|syscall|call|ret|push|pop|cmp|jmp|jnz|jz|inc|dec|add|sub)$/;
+const REGISTERS = /^(r[a-d]x|r[sd]i|r[sb]p|r\d+|e[a-d]x)$/;
+const DIRECTIVES = /^(section|global|db|dw|dd|dq|equ|rel)$/;
 const W = 1024;
 const H = 640;
 const PAD_X = 96;
-const TOP = 96;
-const LINE_H = 38;
+const TOP = 80;
+const LINE_H = 35;
 const CHARS_PER_SEC = 30;
 const HOLD_SEC = 3.5;
 
@@ -43,20 +46,29 @@ function cssVar(name: string, fallback: string) {
 type Token = { text: string; color: string };
 
 function tokenize(line: string, c: Record<string, string>): Token[] {
-  const comment = line.indexOf('//');
+  const comment = line.indexOf(';');
   const code = comment >= 0 ? line.slice(0, comment) : line;
   const tokens: Token[] = [];
-  // strings + keywords on the code part
-  const re = new RegExp(`("[^"]*"?)|${KEYWORDS.source}|(\\b\\d+\\b)`, 'g');
   let last = 0;
-  for (const m of code.matchAll(re)) {
+  for (const m of code.matchAll(/"[^"]*"?|[\w.$]+:?/g)) {
     if (m.index! > last)
       tokens.push({ text: code.slice(last, m.index), color: c.text });
-    tokens.push({
-      text: m[0],
-      color: m[1] ? c.string : m[0].match(/^\d/) ? c.number : c.keyword,
-    });
-    last = m.index! + m[0].length;
+    const w = m[0];
+    const color = w.startsWith('"')
+      ? c.string
+      : w.endsWith(':')
+        ? c.label
+        : /^\d/.test(w)
+          ? c.number
+          : MNEMONICS.test(w)
+            ? c.keyword
+            : REGISTERS.test(w)
+              ? c.register
+              : DIRECTIVES.test(w) || w.startsWith('.')
+                ? c.directive
+                : c.text;
+    tokens.push({ text: w, color });
+    last = m.index! + w.length;
   }
   if (last < code.length)
     tokens.push({ text: code.slice(last), color: c.text });
@@ -64,7 +76,6 @@ function tokenize(line: string, c: Record<string, string>): Token[] {
     tokens.push({ text: line.slice(comment), color: c.comment });
   return tokens;
 }
-
 function draw(
   ctx: CanvasRenderingContext2D,
   visible: number,
@@ -72,7 +83,10 @@ function draw(
 ) {
   const c = {
     keyword: cssVar('--primary-main', '#7ee787'),
-    string: cssVar('--secondary-main', '#a5d6ff'),
+    register: cssVar('--secondary-main', '#a5d6ff'),
+    directive: '#d2a8ff',
+    label: '#ffa657',
+    string: '#a5d6ff',
     number: '#f2cc60',
     comment: '#6e7681',
     text: '#d6dde6',
@@ -95,9 +109,9 @@ function draw(
   ctx.font = '500 18px ui-monospace, Consolas, monospace';
   ctx.fillStyle = '#c9d1d9';
   ctx.textBaseline = 'middle';
-  ctx.fillText('main.cpp', 140, 28);
+  ctx.fillText('hello.asm', 136, 28);
 
-  ctx.font = '600 29px ui-monospace, Consolas, "Courier New", monospace';
+  ctx.font = '600 26px ui-monospace, Consolas, "Courier New", monospace';
   const charW = ctx.measureText('M').width;
   let remaining = visible;
   let cursor = { x: PAD_X, y: TOP };

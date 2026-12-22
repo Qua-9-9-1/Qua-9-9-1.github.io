@@ -1,6 +1,6 @@
 import { Canvas, useFrame } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
-import { Suspense } from 'react';
+import { Suspense, useRef } from 'react';
 import Model3D from './3DModel';
 import Shape3D from './3DShape';
 import type { ScreenOptions } from './ScreenTexture';
@@ -11,6 +11,7 @@ type ModelProps = {
   rotation?: [number, number, number];
   scale?: number | [number, number, number];
   wireframe?: boolean;
+  fit?: number;
   screen?: ScreenOptions;
 };
 
@@ -32,7 +33,10 @@ export type Scene3DProps = {
   shapes?: ShapeProps[];
   cursor?: boolean;
   debug?: boolean;
+  /** Gentle left/right sway of the camera around the model (not a full turn). */
   autoRotate?: boolean;
+  /** Max sway angle on each side, in radians. */
+  swayAngle?: number;
   rotationSpeed?: number;
   fov?: number;
   cameraPosition?: [number, number, number];
@@ -45,16 +49,26 @@ const TARGET: [number, number, number] = [0, 0, 0];
 function CameraController({
   autoRotate = false,
   rotationSpeed = 0.5,
+  swayAngle = 0.45,
   enableControls = false,
 }) {
+  // Distance / height of the initial camera, kept while swaying.
+  const base = useRef<{ radius: number; y: number } | null>(null);
   useFrame((state) => {
-    if (autoRotate && !enableControls) {
-      const time = state.clock.getElapsedTime();
-      const radius = 5;
-      state.camera.position.x = Math.sin(time * rotationSpeed) * radius;
-      state.camera.position.z = Math.cos(time * rotationSpeed) * radius;
-      state.camera.lookAt(TARGET[0], TARGET[1], TARGET[2]);
-    }
+    if (!autoRotate || enableControls) return;
+    const cam = state.camera;
+    base.current ??= {
+      radius: Math.hypot(cam.position.x, cam.position.z),
+      y: cam.position.y,
+    };
+    const angle =
+      Math.sin(state.clock.getElapsedTime() * rotationSpeed) * swayAngle;
+    cam.position.set(
+      Math.sin(angle) * base.current.radius,
+      base.current.y,
+      Math.cos(angle) * base.current.radius
+    );
+    cam.lookAt(TARGET[0], TARGET[1], TARGET[2]);
   });
 
   if (enableControls) {
@@ -70,6 +84,7 @@ export default function Scene3D({
   debug = false,
   autoRotate = false,
   rotationSpeed = 0.5,
+  swayAngle,
   fov = 55,
   cameraPosition = [0, 0, 5],
   frameloop = 'always',
@@ -102,6 +117,7 @@ export default function Scene3D({
           <CameraController
             autoRotate={autoRotate}
             rotationSpeed={rotationSpeed}
+            swayAngle={swayAngle}
             enableControls={cursor}
           />
         )}
