@@ -9,6 +9,7 @@ import {
   PROJECTS_SNAPSHOT_PATH,
   type ProjectsSnapshot,
 } from './src/services/github';
+import type { Project } from './src/types/project';
 
 // Injects the default theme + precomputed (contrast-checked) colours into the inline
 // boot script of index.html, so themeOptions.ts stays the single source.
@@ -28,9 +29,40 @@ function themeBootPlugin(): Plugin {
 // static file: visitors no longer call the GitHub API (rate limit, latency,
 // outages). In CI the job's GITHUB_TOKEN raises the API limit; a failure only
 // warns, and the site then falls back to the live API.
+/** HEAD check; null when the network itself fails (keep the URL then). */
+async function exists(url: string): Promise<boolean | null> {
+  try {
+    return (await fetch(url, { method: 'HEAD' })).ok;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Keeps only the cover files that really exist in each repo, so visitors
+ * don't walk a chain of 404s (cover.avif -> .webp -> .png) on every card.
+ */
+async function resolveCovers(projects: Project[]): Promise<Project[]> {
+  return Promise.all(
+    projects.map(async (project) => {
+      const urls = project.imageUrls ?? [];
+      if (!urls.some((u) => u.startsWith('http'))) return project;
+      const checks = await Promise.all(
+        urls.map((u) => (u.startsWith('http') ? exists(u) : true))
+      );
+      return {
+        ...project,
+        imageUrls: urls.filter((_, i) => checks[i] !== false),
+      };
+    })
+  );
+}
+
 async function buildProjectsSnapshot(): Promise<string> {
-  const projects = formatPortfolioProjects(
-    await fetchGitHubProjects({ token: process.env.GITHUB_TOKEN })
+  const projects = await resolveCovers(
+    formatPortfolioProjects(
+      await fetchGitHubProjects({ token: process.env.GITHUB_TOKEN })
+    )
   );
   const snapshot: ProjectsSnapshot = {
     generatedAt: new Date().toISOString(),

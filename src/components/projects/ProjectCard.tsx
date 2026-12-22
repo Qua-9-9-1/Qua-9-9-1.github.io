@@ -37,6 +37,8 @@ export default function ProjectCard({ project }: { project: Project }) {
   const { t } = useLanguage();
   const [imgIndex, setImgIndex] = useState<number>(0);
   const [imgFailed, setImgFailed] = useState(false);
+  // One retry per URL (transient CDN error / rate limit) before moving on.
+  const [retried, setRetried] = useState(false);
 
   const getStatusLabel = (status: Project['status']): string => {
     switch (status) {
@@ -128,7 +130,11 @@ export default function ProjectCard({ project }: { project: Project }) {
             </div>
           ) : (
             <img
-              src={imageSrc}
+              src={
+                retried && imageSrc.startsWith('http')
+                  ? `${imageSrc}?retry=1`
+                  : imageSrc
+              }
               alt={project.name}
               loading="lazy"
               decoding="async"
@@ -136,10 +142,13 @@ export default function ProjectCard({ project }: { project: Project }) {
               height={338}
               className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
               onError={() => {
-                if (
+                if (!retried && imageSrc.startsWith('http')) {
+                  setRetried(true);
+                } else if (
                   project.imageUrls &&
                   imgIndex < project.imageUrls.length - 1
                 ) {
+                  setRetried(false);
                   setImgIndex(imgIndex + 1);
                 } else {
                   setImgFailed(true);
