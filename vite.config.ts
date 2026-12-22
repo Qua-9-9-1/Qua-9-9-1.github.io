@@ -3,6 +3,12 @@ import type { Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'node:path';
 import { buildThemeBootData } from './src/data/themeOptions';
+import {
+  fetchGitHubProjects,
+  formatPortfolioProjects,
+  PROJECTS_SNAPSHOT_PATH,
+  type ProjectsSnapshot,
+} from './src/services/github';
 
 // Injects the default theme + precomputed (contrast-checked) colours into the inline
 // boot script of index.html, so themeOptions.ts stays the single source.
@@ -14,6 +20,61 @@ function themeBootPlugin(): Plugin {
         '/*__THEME_BOOT_DATA__*/ null',
         JSON.stringify(buildThemeBootData())
       );
+    },
+  };
+}
+
+// Snapshot of the GitHub projects, fetched once at build time and served as a
+// static file: visitors no longer call the GitHub API (rate limit, latency,
+// outages). In CI the job's GITHUB_TOKEN raises the API limit; a failure only
+// warns, and the site then falls back to the live API.
+async function buildProjectsSnapshot(): Promise<string> {
+  const projects = formatPortfolioProjects(
+    await fetchGitHubProjects({ token: process.env.GITHUB_TOKEN })
+  );
+  const snapshot: ProjectsSnapshot = {
+    generatedAt: new Date().toISOString(),
+    projects,
+  };
+  return JSON.stringify(snapshot);
+}
+
+function projectsSnapshotPlugin(): Plugin {
+  let devCache: Promise<string> | null = null;
+  return {
+    name: 'github-projects-snapshot',
+    async generateBundle() {
+      try {
+        const source = await buildProjectsSnapshot();
+        this.emitFile({
+          type: 'asset',
+          fileName: PROJECTS_SNAPSHOT_PATH,
+          source,
+        });
+        const count = (JSON.parse(source) as ProjectsSnapshot).projects.length;
+        this.info(`projects snapshot: ${count} projects`);
+      } catch (err) {
+        this.warn(
+          `projects snapshot skipped (live API fallback): ${String(err)}`
+        );
+      }
+    },
+    configureServer(server) {
+      // Same file in dev, fetched once per dev server.
+      server.middlewares.use(`/${PROJECTS_SNAPSHOT_PATH}`, (_req, res) => {
+        devCache ??= buildProjectsSnapshot();
+        devCache.then(
+          (json) => {
+            res.setHeader('Content-Type', 'application/json');
+            res.end(json);
+          },
+          () => {
+            devCache = null;
+            res.statusCode = 502;
+            res.end();
+          }
+        );
+      });
     },
   };
 }
@@ -53,7 +114,7 @@ function manualChunks(id: string) {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), themeBootPlugin()],
+  plugins: [react(), themeBootPlugin(), projectsSnapshotPlugin()],
   base: '/',
   resolve: {
     alias: {

@@ -6,18 +6,16 @@ import React, {
   useState,
 } from 'react';
 import type { Project } from '../types/project';
-import { fetchGitHubProjects } from '../services/github';
+import {
+  fetchGitHubProjects,
+  formatPortfolioProjects,
+  PROJECTS_SNAPSHOT_PATH,
+  type ProjectsSnapshot,
+} from '../services/github';
 import { ExternalProject } from '../data/externalProjects';
 
-const CACHE_KEY = 'portfolio-github-projects';
-
-const formatPortfolioProjects = (projects: Project[]): Project[] => {
-  return projects.map((project) =>
-    project.name === 'Qua-9-9-1.github.io'
-      ? { ...project, name: 'My portfolio' }
-      : project
-  );
-};
+/** Former localStorage cache (live API era): removed on load. */
+const LEGACY_CACHE_KEY = 'portfolio-github-projects';
 
 type ProjectsContextValue = {
   projects: Project[];
@@ -29,29 +27,32 @@ const ProjectsContext = createContext<ProjectsContextValue | undefined>(
   undefined
 );
 
-function readCachedProjects(): Project[] | null {
+/**
+ * Projects come from a static snapshot generated at build time (no GitHub
+ * API call from the visitor: instant, no 60 req/h limit, works when the API
+ * is down). The live API is only a fallback when the snapshot is missing.
+ */
+async function fetchProjects(): Promise<Project[]> {
   try {
-    const raw = localStorage.getItem(CACHE_KEY);
-    return raw ? (JSON.parse(raw) as Project[]) : null;
+    const res = await fetch(
+      `${import.meta.env.BASE_URL}${PROJECTS_SNAPSHOT_PATH}`
+    );
+    if (res.ok) {
+      const snapshot = (await res.json()) as ProjectsSnapshot;
+      if (Array.isArray(snapshot.projects)) return snapshot.projects;
+    }
   } catch {
-    return null;
+    /* fall back to the live API */
   }
+  return formatPortfolioProjects(await fetchGitHubProjects());
 }
 
-// Started at module evaluation so the GitHub API call runs in parallel with
-// the first render (and is usually done before the user opens /projects).
+// Started at module evaluation so the request runs in parallel with the first
+// render (and is usually done before the user opens /projects).
 let projectsPromise: Promise<Project[]> | null = null;
 function loadProjects(): Promise<Project[]> {
   if (!projectsPromise) {
-    projectsPromise = fetchGitHubProjects().then((data) => {
-      const formatted = formatPortfolioProjects(data);
-      try {
-        localStorage.setItem(CACHE_KEY, JSON.stringify(formatted));
-      } catch {
-        /* ignore */
-      }
-      return formatted;
-    });
+    projectsPromise = fetchProjects();
     // Avoid an "unhandled rejection" before a consumer attaches.
     projectsPromise.catch(() => {});
   }
@@ -59,28 +60,28 @@ function loadProjects(): Promise<Project[]> {
 }
 if (typeof window !== 'undefined' && typeof fetch === 'function') {
   loadProjects();
+  try {
+    localStorage.removeItem(LEGACY_CACHE_KEY);
+  } catch {
+    /* ignore */
+  }
 }
 
 export function ProjectsProvider({ children }: { children: React.ReactNode }) {
-  // Stale-while-revalidate (also spares the 60 req/h unauthenticated quota).
-  const [cached] = useState(readCachedProjects);
-  const [projects, setProjects] = useState<Project[]>(() =>
-    cached ? [...ExternalProject, ...cached] : []
-  );
-  const [loading, setLoading] = useState(cached === null);
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
     loadProjects()
       .then((data) => {
-        if (!active) return;
-        setProjects([...ExternalProject, ...data]);
+        if (active) setProjects([...ExternalProject, ...data]);
       })
       .catch((err) => {
         if (!active) return;
         console.error(err);
-        if (!cached) setError('Impossible to load projects from GitHub.');
+        setError('Impossible to load projects from GitHub.');
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -88,7 +89,7 @@ export function ProjectsProvider({ children }: { children: React.ReactNode }) {
     return () => {
       active = false;
     };
-  }, [cached]);
+  }, []);
 
   const value = useMemo(
     () => ({ projects, loading, error }),

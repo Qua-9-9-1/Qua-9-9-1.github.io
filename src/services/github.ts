@@ -87,12 +87,30 @@ const toProject = (repo: GitHubRepo): Project => {
   };
 };
 
+export interface FetchOptions {
+  /** GitHub token (build time only): higher rate limit. */
+  token?: string;
+}
+
+const apiFetch = (url: string, { token }: FetchOptions) =>
+  token
+    ? fetch(url, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+          Accept: 'application/vnd.github+json',
+        },
+      })
+    : fetch(url);
+
 /** Fetches the explicitly listed external repos; a failing one is skipped, not fatal. */
-const fetchExtraRepos = async (): Promise<Project[]> => {
+const fetchExtraRepos = async (options: FetchOptions): Promise<Project[]> => {
   const results = await Promise.allSettled(
     EXTRA_REPOS.map(
       async ({ fullName, status, description, topics, imageUrls }) => {
-        const res = await fetch(`https://api.github.com/repos/${fullName}`);
+        const res = await apiFetch(
+          `https://api.github.com/repos/${fullName}`,
+          options
+        );
         if (!res.ok) throw new Error(`Error fetching ${fullName}`);
         const project = toProject((await res.json()) as GitHubRepo);
         return {
@@ -108,19 +126,22 @@ const fetchExtraRepos = async (): Promise<Project[]> => {
   return results.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []));
 };
 
-export const fetchGitHubProjects = async (): Promise<Project[]> => {
+export const fetchGitHubProjects = async (
+  options: FetchOptions = {}
+): Promise<Project[]> => {
   const [response, extraRepos] = await Promise.all([
-    fetch(
-      `https://api.github.com/users/${USERNAME}/repos?sort=updated&per_page=100`
+    apiFetch(
+      `https://api.github.com/users/${USERNAME}/repos?sort=updated&per_page=100`,
+      options
     ),
-    fetchExtraRepos(),
+    fetchExtraRepos(options),
   ]);
 
   if (!response.ok) {
     throw new Error('Error fetching GitHub repositories');
   }
 
-  const data: GitHubRepo[] = await response.json();
+  const data = (await response.json()) as GitHubRepo[];
   const ownRepos = data.filter((repo) => repo.topics?.includes('portfolio'));
 
   const seen = new Set<number | undefined>();
@@ -128,3 +149,19 @@ export const fetchGitHubProjects = async (): Promise<Project[]> => {
     .filter((p) => !seen.has(p.id) && seen.add(p.id))
     .sort((b, a) => (a.id ?? 0) - (b.id ?? 0));
 };
+
+/** Display tweaks applied to the fetched list (build time and live). */
+export const formatPortfolioProjects = (projects: Project[]): Project[] =>
+  projects.map((project) =>
+    project.name === 'Qua-9-9-1.github.io'
+      ? { ...project, name: 'My portfolio' }
+      : project
+  );
+
+/** Static snapshot written at build time (see vite.config.ts). */
+export const PROJECTS_SNAPSHOT_PATH = 'data/projects.json';
+
+export interface ProjectsSnapshot {
+  generatedAt: string;
+  projects: Project[];
+}
