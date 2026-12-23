@@ -8,6 +8,7 @@ import LoadingContent from '../components/home/LoadingContent';
 import { TOPIC_TO_CATEGORY, getCategoryColor } from '../data/topicCategories';
 import { loadPhysicsScene, PHYSICS_MIN_WIDTH } from '../lib/routePreload';
 import { cn } from '../lib/utils';
+import { hasWebGL } from '../lib/webgl';
 
 // The physics engine is heavy: the list is shown right away and the scene
 // arrives when its chunk is ready (desktop only; mobile gets plain chips).
@@ -63,6 +64,8 @@ export default function ProjectsPage() {
   const { projects, loading, error } = useProjects();
   const { t } = useLanguage();
   const isMobile = useIsMobile(PHYSICS_MIN_WIDTH);
+  // No WebGL (hardware acceleration off, blocked GPU...): same chips as mobile.
+  const showChips = isMobile || !hasWebGL();
   const [selectedTechnos, setSelectedTechnos] = useState<string[]>([]);
 
   const categoryLabel = (cat: string) =>
@@ -104,7 +107,7 @@ export default function ProjectsPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-[1600px] flex-col p-4 sm:px-6">
-      {isMobile ? (
+      {showChips ? (
         // Mobile: tappable chips instead of the physics scene (no 840 kB
         // download, and easier with a thumb).
         <section className="mb-8 rounded-2xl border bg-card p-4 shadow-sm">
@@ -176,7 +179,7 @@ export default function ProjectsPage() {
               ? t.projects.categories.all
               : t.projects.categories.filter}
           </h2>
-          {!isMobile &&
+          {!showChips &&
             selectedTechnos.map((cat) => (
               <span
                 key={cat}

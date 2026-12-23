@@ -1,6 +1,7 @@
-import { Canvas, useFrame } from '@react-three/fiber';
+import { useFrame } from '@react-three/fiber';
 import { OrbitControls } from '@react-three/drei';
-import { Suspense, useRef } from 'react';
+import { Suspense, useRef, type ReactNode } from 'react';
+import SafeCanvas from './SafeCanvas';
 import Model3D from './3DModel';
 import Shape3D from './3DShape';
 import type { ScreenOptions } from './ScreenTexture';
@@ -42,6 +43,8 @@ export type Scene3DProps = {
   cameraPosition?: [number, number, number];
   /** 'always' = animated, 'demand' = render only when needed, 'never' = paused */
   frameloop?: 'always' | 'demand' | 'never';
+  /** Shown instead of the scene when WebGL is unavailable. */
+  fallback?: ReactNode;
 };
 
 const TARGET: [number, number, number] = [0, 0, 0];
@@ -88,9 +91,11 @@ export default function Scene3D({
   fov = 55,
   cameraPosition = [0, 0, 5],
   frameloop = 'always',
+  fallback,
 }: Scene3DProps) {
   return (
-    <Canvas
+    <SafeCanvas
+      fallback={fallback}
       style={{ width: '100%', height: '100%' }}
       frameloop={frameloop}
       dpr={[1, 1.5]}
@@ -122,6 +127,6 @@ export default function Scene3D({
           />
         )}
       </Suspense>
-    </Canvas>
+    </SafeCanvas>
   );
 }

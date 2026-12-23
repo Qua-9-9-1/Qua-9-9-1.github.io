@@ -1,7 +1,15 @@
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import { Physics } from '@react-three/rapier';
 import { OrthographicCamera, Text } from '@react-three/drei';
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Suspense,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
+import SafeCanvas from '../canvas/SafeCanvas';
 import * as THREE from 'three';
 import ProjectTypeBall, { type Bounds } from './ProjectTypeBall';
 import { ballStates } from './ballStates';
@@ -385,15 +393,20 @@ function Scene({ technos, onFilterChange }: Props) {
   );
 }
 
-export default function PhysicsFilterScene({ technos, onFilterChange }: Props) {
+export default function PhysicsFilterScene({
+  technos,
+  onFilterChange,
+  fallback,
+}: Props & { fallback?: ReactNode }) {
   return (
-    <Canvas
+    <SafeCanvas
+      fallback={fallback}
       dpr={[1, 1.75]}
       gl={{ powerPreference: 'high-performance', antialias: true, alpha: true }}
     >
       <Suspense fallback={null}>
         <Scene technos={technos} onFilterChange={onFilterChange} />
       </Suspense>
-    </Canvas>
+    </SafeCanvas>
   );
 }

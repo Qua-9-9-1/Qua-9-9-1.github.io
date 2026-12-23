@@ -189,6 +189,8 @@ export default function HobbiesCarousel({
         cameraPosition={CAMERA}
         {...scene}
         autoRotate
+        // No WebGL: the slide keeps its (empty) frame, text stays readable.
+        fallback={<div className="w-full h-full" />}
         frameloop={index === current && inView ? 'always' : 'demand'}
       />
     );
