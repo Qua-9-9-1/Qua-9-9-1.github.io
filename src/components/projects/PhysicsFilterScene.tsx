@@ -177,7 +177,9 @@ function FilterEmitter({
 }: {
   onFilterChange: (t: string[]) => void;
 }) {
-  const last = useRef('');
+  // null: the first frame always emits, so a selection made with the chips
+  // (narrow window, then widened) is replaced by the scene's empty zone.
+  const last = useRef<string | null>(null);
   useEffect(() => () => ballStates.clear(), []);
   useFrame(() => {
     const selected: string[] = [];
@@ -397,10 +399,12 @@ export default function PhysicsFilterScene({
   technos,
   onFilterChange,
   fallback,
-}: Props & { fallback?: ReactNode }) {
+  onCrash,
+}: Props & { fallback?: ReactNode; onCrash?: () => void }) {
   return (
     <SafeCanvas
       fallback={fallback}
+      onCrash={onCrash}
       dpr={[1, 1.75]}
       gl={{ powerPreference: 'high-performance', antialias: true, alpha: true }}
     >

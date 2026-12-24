@@ -65,7 +65,9 @@ export default function ProjectsPage() {
   const { t } = useLanguage();
   const isMobile = useIsMobile(PHYSICS_MIN_WIDTH);
   // No WebGL (hardware acceleration off, blocked GPU...): same chips as mobile.
-  const showChips = isMobile || !hasWebGL();
+  // The physics scene crashed after loading: switch to the chips too.
+  const [sceneCrashed, setSceneCrashed] = useState(false);
+  const showChips = isMobile || !hasWebGL() || sceneCrashed;
   const [selectedTechnos, setSelectedTechnos] = useState<string[]>([]);
 
   const categoryLabel = (cat: string) =>
@@ -167,6 +169,7 @@ export default function ProjectsPage() {
             <PhysicsFilterScene
               technos={allCategories}
               onFilterChange={setSelectedTechnos}
+              onCrash={() => setSceneCrashed(true)}
             />
           </Suspense>
         </div>
