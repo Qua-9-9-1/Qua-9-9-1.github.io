@@ -27,6 +27,13 @@ export const home_en = {
     no_links: 'no direct link with the other technologies',
     graph_hint:
       'Hover a technology to see its links · drag it around · click to learn more',
+    profiles: {
+      label: 'Filter by profile',
+      all: 'All',
+      web: 'Web',
+      devops: 'DevOps',
+      embedded: 'Embedded',
+    },
   },
   hobbies: {
     title: 'My Hobbies',

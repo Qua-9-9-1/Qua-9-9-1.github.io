@@ -1,8 +1,21 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode, PointerEvent as ReactPointerEvent } from 'react';
-import { FileBraces, Globe, Container, Wrench, Cpu } from 'lucide-react';
+import {
+  FileBraces,
+  Globe,
+  Container,
+  Wrench,
+  Cpu,
+  LayoutGrid,
+  CircuitBoard,
+} from 'lucide-react';
 import { skills } from '../../data/skillsList';
-import { SKILL_DOMAINS, SKILL_LINKS } from '../../data/skillGraph';
+import {
+  SKILL_DOMAINS,
+  SKILL_LINKS,
+  SKILL_PROFILES,
+  type SkillProfile,
+} from '../../data/skillGraph';
 import { getTechImage } from '../../utils/techImage';
 import { useLanguage } from '../../context/LanguageContext';
 import { cn } from '../../lib/utils';
@@ -24,6 +37,13 @@ const DOMAIN_ICONS: Record<string, ReactNode> = {
   Hardware_And_Graphics: <Cpu />,
 };
 
+const PROFILES: { key: SkillProfile; icon: ReactNode }[] = [
+  { key: 'all', icon: <LayoutGrid /> },
+  { key: 'web', icon: <Globe /> },
+  { key: 'devops', icon: <Container /> },
+  { key: 'embedded', icon: <CircuitBoard /> },
+];
+
 // Bubble anchors (fraction of the box), same order as SKILL_DOMAINS.
 const ANCHORS: [number, number][] = [
   [0.5, 0.5],
@@ -36,10 +56,18 @@ const ANCHORS: [number, number][] = [
 const LABEL_SPACE = 26; // room above each bubble for its label chip
 const BUBBLE_GAP = 18;
 
-interface SimNode {
+interface GraphNode {
   name: string;
   negative: boolean;
   domain: number;
+}
+/** Techs shown for a profile, their links and adjacency (indices into nodes). */
+interface Graph {
+  nodes: GraphNode[];
+  links: [number, number][];
+  neighbours: Set<number>[];
+}
+interface SimNode extends GraphNode {
   x: number;
   y: number;
 }
@@ -55,6 +83,7 @@ interface Sim {
   W: number;
   H: number;
   r: number;
+  graph: Graph;
   nodes: SimNode[];
   clusters: SimCluster[];
   links: [number, number][];
@@ -65,7 +94,9 @@ interface Layout {
   W: number;
   H: number;
   r: number;
+  graph: Graph;
   nodes: { x: number; y: number }[];
+  /** R = 0: domain with no tech in the current profile (hidden). */
   clusters: { x: number; y: number; R: number }[];
 }
 
@@ -75,35 +106,67 @@ function boxHeight(W: number) {
   return Math.round(clamp(W * 0.86, 520, 680));
 }
 
-function createSim(W: number): Sim {
+function buildGraph(profile: SkillProfile): Graph {
+  const kept = profile === 'all' ? null : new Set(SKILL_PROFILES[profile]);
+  const nodes = SKILL_DOMAINS.flatMap((d, domain) =>
+    (skills[d.key] ?? [])
+      .filter((s) => !kept || kept.has(s.name))
+      .map((s) => ({ name: s.name, negative: s.negative, domain }))
+  );
+  const index = new Map(nodes.map((n, i) => [n.name, i]));
+  const links = SKILL_LINKS.filter(
+    ([a, b]) => index.has(a) && index.has(b)
+  ).map(([a, b]) => [index.get(a)!, index.get(b)!] as [number, number]);
+  const neighbours = nodes.map(() => new Set<number>());
+  for (const [a, b] of links) {
+    neighbours[a].add(b);
+    neighbours[b].add(a);
+  }
+  return { nodes, links, neighbours };
+}
+
+/**
+ * Builds the simulation for a graph. With `prev` (profile change), techs and
+ * bubbles still shown start from where they were so the caller can animate
+ * the transition; otherwise the layout is settled right away.
+ */
+function createSim(W: number, graph: Graph, prev?: Sim): Sim {
   const H = boxHeight(W);
   const r = clamp(W / 32, 16, 23);
+  const prevPos = new Map(prev?.nodes.map((n) => [n.name, n]));
   const nodes: SimNode[] = [];
-  const clusters: SimCluster[] = SKILL_DOMAINS.map((d, i) => {
-    const list = skills[d.key] ?? [];
-    const R = (r + 5) * Math.sqrt(list.length / 0.62) + 10;
+  const clusters: SimCluster[] = SKILL_DOMAINS.map((_, i) => {
+    const list = graph.nodes.filter((n) => n.domain === i);
+    const R = list.length ? (r + 5) * Math.sqrt(list.length / 0.62) + 10 : 0;
     const ax = ANCHORS[i][0] * W;
     const ay = ANCHORS[i][1] * H;
+    const old = prev?.clusters[i];
+    const cx = old?.n ? old.x : ax;
+    const cy = old?.n ? old.y : ay;
     // Sunflower spiral: an even, deterministic start inside the bubble.
     list.forEach((s, k) => {
+      const p = prevPos.get(s.name);
       const a = k * 2.39996;
       const rad = (R - r - 8) * Math.sqrt((k + 0.5) / list.length);
       nodes.push({
-        name: s.name,
-        negative: s.negative,
-        domain: i,
-        x: ax + Math.cos(a) * rad,
-        y: ay + Math.sin(a) * rad,
+        ...s,
+        x: p ? p.x : cx + Math.cos(a) * rad,
+        y: p ? p.y : cy + Math.sin(a) * rad,
       });
     });
-    return { x: ax, y: ay, ax, ay, R, n: list.length };
+    return { x: cx, y: cy, ax, ay, R, n: list.length };
   });
-  const index = new Map(nodes.map((n, i) => [n.name, i]));
-  const links = SKILL_LINKS.map(
-    ([a, b]) => [index.get(a)!, index.get(b)!] as [number, number]
-  );
-  const sim: Sim = { W, H, r, nodes, clusters, links, dragged: -1 };
-  for (let i = 0; i < 320; i++) tick(sim);
+  const sim: Sim = {
+    W,
+    H,
+    r,
+    graph,
+    nodes,
+    clusters,
+    links: graph.links,
+    dragged: -1,
+  };
+  if (!prev) for (let i = 0; i < 320; i++) tick(sim);
   return sim;
 }
 
@@ -138,6 +201,7 @@ function tick(sim: Sim) {
     for (let j = i + 1; j < clusters.length; j++) {
       const a = clusters[i];
       const b = clusters[j];
+      if (!a.n || !b.n) continue; // hidden (empty) bubble
       const dx = b.x - a.x;
       const dy = b.y - a.y;
       const d = Math.hypot(dx, dy) || 0.01;
@@ -228,6 +292,7 @@ const snapshot = (sim: Sim): Layout => ({
   W: sim.W,
   H: sim.H,
   r: sim.r,
+  graph: sim.graph,
   nodes: sim.nodes.map((n) => ({ x: n.x, y: n.y })),
   clusters: sim.clusters.map((c) => ({ x: c.x, y: c.y, R: c.R })),
 });
@@ -269,23 +334,12 @@ export default function SkillsGraph({ className }: { className?: string }) {
   const [layout, setLayout] = useState<Layout | null>(null);
   const [hovered, setHovered] = useState<number>(-1);
   const [hoveredDomain, setHoveredDomain] = useState<number>(-1);
+  const [profile, setProfile] = useState<SkillProfile>('all');
 
-  // Static graph description (names, domains, adjacency).
-  const graph = useMemo(() => {
-    const nodes = SKILL_DOMAINS.flatMap((d, domain) =>
-      (skills[d.key] ?? []).map((s) => ({ ...s, domain }))
-    );
-    const index = new Map(nodes.map((n, i) => [n.name, i]));
-    const links = SKILL_LINKS.map(
-      ([a, b]) => [index.get(a)!, index.get(b)!] as [number, number]
-    );
-    const neighbours = nodes.map(() => new Set<number>());
-    for (const [a, b] of links) {
-      neighbours[a].add(b);
-      neighbours[b].add(a);
-    }
-    return { nodes, links, neighbours };
-  }, []);
+  // Techs of the selected profile (names, domains, adjacency).
+  const profileGraph = useMemo(() => buildGraph(profile), [profile]);
+  // Initial graph for the ResizeObserver (profile changes are handled below).
+  const graphRef = useRef(profileGraph);
 
   // Animation loop: runs while dragging and a short while after.
   const animate = useCallback(() => {
@@ -308,7 +362,7 @@ export default function SkillsGraph({ className }: { className?: string }) {
     const ro = new ResizeObserver(([entry]) => {
       const W = Math.round(entry.contentRect.width);
       if (W < 50) return;
-      if (!simRef.current) simRef.current = createSim(W);
+      if (!simRef.current) simRef.current = createSim(W, graphRef.current);
       else if (simRef.current.W !== W) resizeSim(simRef.current, W);
       else return;
       setLayout(snapshot(simRef.current));
@@ -319,6 +373,20 @@ export default function SkillsGraph({ className }: { className?: string }) {
       cancelAnimationFrame(rafRef.current);
     };
   }, []);
+
+  // Profile change: rebuild the simulation from the current positions and
+  // let it settle on screen (techs slide to their new place).
+  useEffect(() => {
+    graphRef.current = profileGraph;
+    const prev = simRef.current;
+    if (!prev || prev.graph === profileGraph) return;
+    simRef.current = createSim(prev.W, profileGraph, prev);
+    dragRef.current.id = -1;
+    setHovered(-1);
+    setHoveredDomain(-1);
+    settleRef.current = 140;
+    animate();
+  }, [profileGraph, animate]);
 
   /* ---- dragging ---- */
   const onPointerDown = (e: ReactPointerEvent, id: number) => {
@@ -353,7 +421,10 @@ export default function SkillsGraph({ className }: { className?: string }) {
     dragRef.current.id = -1;
   };
 
-  const active = hovered;
+  // Render from the layout's own graph: it always matches its positions,
+  // even during the frame where the profile just changed.
+  const graph = layout?.graph ?? profileGraph;
+  const active = hovered < graph.nodes.length ? hovered : -1;
   const isLit = (i: number) =>
     active >= 0
       ? i === active || graph.neighbours[active].has(i)
@@ -363,6 +434,32 @@ export default function SkillsGraph({ className }: { className?: string }) {
 
   return (
     <div className={cn('w-full', className)}>
+      <div
+        role="group"
+        aria-label={t.home.skills.profiles.label}
+        className="mb-3 flex flex-wrap items-center justify-center gap-2"
+      >
+        {PROFILES.map(({ key, icon }) => {
+          const selected = profile === key;
+          return (
+            <button
+              key={key}
+              type="button"
+              aria-pressed={selected}
+              onClick={() => setProfile(key)}
+              className={cn(
+                'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-medium shadow-sm transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring [&_svg]:size-4',
+                selected
+                  ? 'border-primary bg-primary text-primary-foreground'
+                  : 'bg-card text-foreground hover:bg-muted'
+              )}
+            >
+              {icon}
+              {t.home.skills.profiles[key]}
+            </button>
+          );
+        })}
+      </div>
       <div
         ref={boxRef}
         className="relative w-full select-none"
@@ -380,6 +477,7 @@ export default function SkillsGraph({ className }: { className?: string }) {
               height={layout.H}
             >
               {layout.clusters.map((c, i) => {
+                if (!c.R) return null;
                 const color = SKILL_DOMAINS[i].color;
                 const dim =
                   (hoveredDomain >= 0 && hoveredDomain !== i) ||
@@ -438,6 +536,7 @@ export default function SkillsGraph({ className }: { className?: string }) {
             {/* Domain labels */}
             {layout.clusters.map((c, i) => {
               const d = SKILL_DOMAINS[i];
+              if (!c.R) return null;
               return (
                 <button
                   key={d.key}

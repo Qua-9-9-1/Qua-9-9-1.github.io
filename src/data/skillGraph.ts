@@ -91,3 +91,79 @@ const known = new Set(
 export const SKILL_LINKS = RAW_LINKS.filter(
   ([a, b]) => known.has(a) && known.has(b)
 );
+
+/** Profile filters of the skills graph ('all' shows everything). */
+export type SkillProfile = 'all' | 'web' | 'devops' | 'embedded';
+
+/**
+ * Technologies kept in the graph for each profile. Names must match
+ * `skillsList.ts` (checked by the unit tests).
+ */
+export const SKILL_PROFILES: Record<Exclude<SkillProfile, 'all'>, string[]> = {
+  web: [
+    'TypeScript',
+    'C#',
+    'Ruby',
+    'Electron',
+    'NestJS',
+    'Node.js',
+    'React',
+    'Tailwind CSS',
+    'Vue.js',
+    'Blazor',
+    'PostgreSQL',
+    'Prisma',
+    '.NET',
+    'Vitest',
+    'Supabase',
+    'Docker',
+    'Nginx',
+    'Git',
+    'GitHub',
+    'GitLab',
+    'Husky',
+    'Postman',
+    'PHPStorm',
+    'VSCode',
+    'Zed',
+    'Three.js',
+    'Tone.js',
+  ],
+  devops: [
+    'Ansible',
+    'BIND9',
+    'Docker',
+    'Kubernetes',
+    'Proxmox',
+    'Traefik',
+    'Nginx',
+    'VMware',
+    'Arch Linux',
+    'Terraform',
+    'GCP',
+    'Python',
+    'Git',
+    'GitHub',
+    'GitLab',
+    'Vim',
+    'WinSCP',
+    'WSL',
+    'Raspberry Pi',
+  ],
+  embedded: [
+    'C',
+    'C++',
+    'Assembly',
+    'Rust',
+    'Python',
+    'Arduino',
+    'Raspberry Pi',
+    'ARM',
+    'OpenCV',
+    'Cmake',
+    'Git',
+    'Vim',
+    'VSCode',
+    'Arch Linux',
+  ],
+};

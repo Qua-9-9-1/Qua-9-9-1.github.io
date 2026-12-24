@@ -28,6 +28,13 @@ export const home_fr = {
     no_links: 'pas de lien direct avec les autres technos',
     graph_hint:
       'Survolez une techno pour voir ses liens · glissez-la pour la déplacer · cliquez pour en savoir plus',
+    profiles: {
+      label: 'Filtrer par profil',
+      all: 'Tout',
+      web: 'Web',
+      devops: 'DevOps',
+      embedded: 'Embarqué',
+    },
   },
   hobbies: {
     title: 'Mes Hobbies',
