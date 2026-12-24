@@ -55,7 +55,7 @@ export default function Footer() {
       />
       <div className="max-w-4xl mx-auto px-4 flex flex-row md:flex-row items-center justify-between gap-4">
         <div className="text-sm text-center md:text-left">
-          © 2026 Quentin Duval
+          © {new Date().getFullYear()} Quentin Duval
         </div>
         <div className="flex gap-1 items-center">
           <a

@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+/* animate-in / fade-in / zoom-in… used by the dialogs and menus (shadcn). */
+@import 'tw-animate-css';
 /* Background themes are bundled (scoped by html[data-bg]) instead of being
    injected at runtime: no extra request and no flash of unstyled theme. */
 @import './themes/steel.css';

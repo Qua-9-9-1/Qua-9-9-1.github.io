@@ -14,6 +14,7 @@ import Scene3D, { type Scene3DProps } from '../canvas/3DScene';
 import { useIsMobile } from '../../hooks/useMediaQuery';
 import { useInView } from '../../hooks/useInView';
 import { cn } from '../../lib/utils';
+import { hasWebGL } from '../../lib/webgl';
 import { FormatedText } from '../ui/formatedText';
 import LoadingContent from './LoadingContent';
 import { Button } from '../ui/button';
@@ -121,6 +122,8 @@ const CAMERA: [number, number, number] = [0, 1.8, 5];
 const wrap = (i: number, n: number) => ((i % n) + n) % n;
 
 function preloadScene(index: number) {
+  // No WebGL: the scenes are never drawn, don't download their models.
+  if (!hasWebGL()) return;
   HOBBY_SCENES[index]?.models?.forEach((m) => useGLTF.preload(m.url));
 }
 
