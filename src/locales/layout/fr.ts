@@ -34,6 +34,8 @@ export const layout_fr = {
       UI: {
         title: 'Icônes & UI',
         icons_by: 'Icônes par',
+        tech_logos_by: 'Logos des technologies par',
+        and: 'et',
         ui_by: 'Composants UI par',
         _404_by: 'Texte 404 animé par',
       },

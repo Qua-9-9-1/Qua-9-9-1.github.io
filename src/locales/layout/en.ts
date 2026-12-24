@@ -33,6 +33,8 @@ export const layout_en = {
       },
       UI: {
         title: 'Icons & UI',
+        tech_logos_by: 'Technology logos by',
+        and: 'and',
         icons_by: 'Icons by',
         ui_by: 'UI components by',
         _404_by: 'Animated 404 text by',

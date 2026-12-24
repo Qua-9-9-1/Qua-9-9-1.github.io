@@ -178,6 +178,27 @@ export default function CreditsModal({ isOpen, onClose }: ThemeModalProps) {
                   </a>
                 </li>
                 <li>
+                  {t.layout.footer.credits.UI.tech_logos_by}{' '}
+                  <a
+                    href="https://devicon.dev"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline text-primary hover:text-primary"
+                  >
+                    Devicon
+                  </a>{' '}
+                  (MIT) {t.layout.footer.credits.UI.and}{' '}
+                  <a
+                    href="https://simpleicons.org"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="underline text-primary hover:text-primary"
+                  >
+                    Simple Icons
+                  </a>{' '}
+                  (CC0)
+                </li>
+                <li>
                   {t.layout.footer.credits.UI.ui_by}{' '}
                   <a
                     href="https://ui.shadcn.com"
