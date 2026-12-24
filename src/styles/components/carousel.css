@@ -1,5 +1,6 @@
 .carousel-item[data-active='true'] {
   border-color: var(--color-primary, #3b82f6) !important;
-  box-shadow: 0 0 0 2px var(--color-primary, #3b82f6) 33;
+  box-shadow: 0 0 0 2px
+    color-mix(in oklch, var(--color-primary, #3b82f6) 20%, transparent);
   z-index: 2;
 }

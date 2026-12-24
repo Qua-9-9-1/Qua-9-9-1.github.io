@@ -26,9 +26,7 @@ export default function InfiniteScroll({
   // and the speed is corrected once lazy images have loaded.
   useEffect(() => {
     const content = containerRef.current?.firstElementChild as
-      | HTMLElement
-      | null
-      | undefined;
+      HTMLElement | null | undefined;
     if (!content) return;
 
     const update = (width: number) => {
@@ -136,9 +134,12 @@ export default function InfiniteScroll({
         <div className="flex shrink-0 items-center flex-nowrap gap-0 min-w-max">
           {enhancedChildren}
         </div>
+        {/* Visual copy for the seamless loop: inert = not focusable / clickable
+            (keyboard users would otherwise tab through every item twice). */}
         <div
           className="flex shrink-0 items-center flex-nowrap gap-0 min-w-max"
           aria-hidden="true"
+          inert
         >
           {enhancedChildren}
         </div>
