@@ -31,4 +31,22 @@ describe('Contexte : LanguageContext', () => {
     fireEvent.click(btnFr);
     expect(display.textContent).toBe('fr');
   });
+
+  it('should remember the chosen language for the next visit', () => {
+    const first = render(
+      <LanguageProvider>
+        <TestComponent />
+      </LanguageProvider>
+    );
+    fireEvent.click(screen.getByText('Switch to EN'));
+    first.unmount();
+
+    render(
+      <LanguageProvider>
+        <TestComponent />
+      </LanguageProvider>
+    );
+    expect(screen.getByTestId('lang-display').textContent).toBe('en');
+    localStorage.clear();
+  });
 });

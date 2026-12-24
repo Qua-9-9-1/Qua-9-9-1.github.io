@@ -102,7 +102,11 @@
         var vars = D.vars[t.duoId][t.mode];
         for (var k in vars) r.style.setProperty(k, vars[k]);
         try {
-          if ((navigator.language || 'en').indexOf('en') !== 0) r.lang = 'fr';
+          // Saved choice first (key shared with src/context/LanguageContext.tsx).
+          var l = localStorage.getItem('portfolio-language');
+          if (l !== 'fr' && l !== 'en')
+            l = (navigator.language || 'en').indexOf('en') === 0 ? 'en' : 'fr';
+          r.lang = l;
         } catch (e) {}
       })();
     </script>

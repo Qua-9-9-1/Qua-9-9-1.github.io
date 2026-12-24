@@ -1,4 +1,11 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import type { ReactNode } from 'react';
 import { fr } from '../locales/fr';
 import { en } from '../locales/en';
@@ -16,13 +23,32 @@ const LanguageContext = createContext<LanguageContextType | undefined>(
   undefined
 );
 
+// Keep in sync with the boot script in index.html.
+const LANGUAGE_KEY = 'portfolio-language';
+
 const getDefaultLanguage = (): Language => {
+  try {
+    const saved = localStorage.getItem(LANGUAGE_KEY);
+    if (saved === 'fr' || saved === 'en') return saved;
+  } catch {
+    /* storage unavailable */
+  }
   const navLang = navigator.language || navigator.languages?.[0] || 'en';
   return navLang.startsWith('en') ? 'en' : 'fr';
 };
 
 export const LanguageProvider = ({ children }: { children: ReactNode }) => {
-  const [language, setLanguage] = useState<Language>(getDefaultLanguage);
+  const [language, setLanguageState] = useState<Language>(getDefaultLanguage);
+
+  // An explicit choice is remembered for the next visits.
+  const setLanguage = useCallback((lang: Language) => {
+    setLanguageState(lang);
+    try {
+      localStorage.setItem(LANGUAGE_KEY, lang);
+    } catch {
+      /* storage unavailable */
+    }
+  }, []);
 
   useEffect(() => {
     document.documentElement.lang = language;
@@ -30,7 +56,7 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
 
   const value = useMemo(
     () => ({ language, setLanguage, t: language === 'fr' ? fr : en }),
-    [language]
+    [language, setLanguage]
   );
 
   return (
