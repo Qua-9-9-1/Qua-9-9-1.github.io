@@ -86,6 +86,10 @@ export default function CreditsModal({ isOpen, onClose }: ThemeModalProps) {
       licensePath: '/models/controller/license.txt',
     },
     {
+      name: t.layout.footer.credits.models.climbing_shoe,
+      licensePath: '/models/climbing_shoe/license.txt',
+    },
+    {
       name: t.layout.footer.credits.models.midi_keyboard,
       licensePath: '/models/MIDI_keyboard/license.txt',
     },

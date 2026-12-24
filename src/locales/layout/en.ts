@@ -27,6 +27,7 @@ export const layout_en = {
         laptop: 'Laptop',
         multimeter: 'Multimeter',
         controller: 'Game Controller',
+        climbing_shoe: 'Climbing shoe',
         midi_keyboard: 'MIDI Keyboard',
         graphic_tablet: 'Graphic Tablet',
         video_camera: 'Video Camera',
