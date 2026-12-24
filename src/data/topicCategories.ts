@@ -7,7 +7,7 @@ export const TOPIC_TO_CATEGORY: Record<string, string> = {
 
   ruby: 'highlevel',
   python: 'highlevel',
-  pyhton: 'highlevel', // typo used as a topic on one repo
+  pyhton: 'highlevel',
   typescript: 'highlevel',
   javascript: 'highlevel',
   haskell: 'highlevel',

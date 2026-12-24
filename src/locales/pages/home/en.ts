@@ -57,8 +57,14 @@ export const home_en = {
         label: 'Gaming & Retro Gaming',
         description:
           'Playing $video games$ to relax and $challenge myself$. ' +
-          'It has helped me grasp the basic concepts of development, ' +
-          'It has inspired me a lot to create $my own games$.',
+          'It helped me grasp the basic concepts of development ' +
+          'and inspired me a lot to create $my own games$.',
+      },
+      {
+        label: 'Climbing',
+        description:
+          'I go $climbing$ to $push my limits$ and stay healthy. ' +
+          'Not being very sporty by nature, I finally found a sport that suits me.',
       },
       {
         label: 'Music',

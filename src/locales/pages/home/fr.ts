@@ -64,6 +64,12 @@ export const home_fr = {
           "et m'a grandement inspiré pour créer $mes propres jeux$.",
       },
       {
+        label: 'Escalade',
+        description:
+          "Pratiquer l'$escalade$ pour me $dépasser$ et prendre soin de ma santé. " +
+          "De nature peu sportive, j'ai pu trouver un sport correspondant à mes goûts.",
+      },
+      {
         label: 'Musique',
         description:
           'Écouter et $essayer de produire$ de la musique avec mon clavier $AKAI MPK Mini Plus$, ' +
