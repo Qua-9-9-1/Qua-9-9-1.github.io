@@ -5,24 +5,29 @@ import { shuffleArray } from '../src/utils/shuffleArray';
 
 describe('Utils : getTechImage', () => {
   it('Should return the correct path for a standard technology', () => {
-    expect(getTechImage('Python')).toBe('techs/python.webp');
-    expect(getTechImage('React')).toBe('techs/react.webp');
+    expect(getTechImage('Python')).toBe('techs/python.svg');
+    expect(getTechImage('React')).toBe('techs/react.svg');
   });
 
   it('Should replace spaces with hyphens', () => {
-    expect(getTechImage('Tailwind CSS')).toBe('techs/tailwind-css.webp');
-    expect(getTechImage('React Native')).toBe('techs/react-native.webp');
+    expect(getTechImage('Tailwind CSS')).toBe('techs/tailwind-css.svg');
+    expect(getTechImage('React Native')).toBe('techs/react-native.svg');
   });
 
   it('Should remove periods from the name', () => {
-    expect(getTechImage('Node.js')).toBe('techs/nodejs.webp');
-    expect(getTechImage('Vue.js')).toBe('techs/vuejs.webp');
+    expect(getTechImage('Node.js')).toBe('techs/nodejs.svg');
+    expect(getTechImage('Vue.js')).toBe('techs/vuejs.svg');
   });
 
   it('Should respect the exceptions dictionary', () => {
-    expect(getTechImage('C++')).toBe('techs/cpp.webp');
-    expect(getTechImage('C#')).toBe('techs/csharp.webp');
-    expect(getTechImage('.NET')).toBe('techs/dotnet.webp');
+    expect(getTechImage('C++')).toBe('techs/cpp.svg');
+    expect(getTechImage('C#')).toBe('techs/csharp.svg');
+    expect(getTechImage('.NET')).toBe('techs/dotnet.svg');
+  });
+
+  it('Should keep .webp for logos without an SVG version', () => {
+    expect(getTechImage('Husky')).toBe('techs/husky.webp');
+    expect(getTechImage('BIND9')).toBe('techs/bind9.webp');
   });
 });
 

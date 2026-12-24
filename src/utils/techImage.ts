@@ -5,14 +5,21 @@ const TECH_EXCEPTIONS: Record<string, string> = {
   'IntelliJ IDEA': 'intellij',
 };
 
-export const getTechImage = (name: string): string => {
-  if (TECH_EXCEPTIONS[name]) {
-    return `techs/${TECH_EXCEPTIONS[name]}.webp`;
-  }
+// Logos kept as .webp: no SVG source in Devicon / Simple Icons, or that
+// version of the logo (VMware Workstation, Traefik gopher) isn't available.
+const WEBP_ONLY = new Set([
+  'bind9',
+  'husky',
+  'tonejs',
+  'traefik',
+  'vmware',
+  'winscp',
+  'wsl',
+]);
 
-  const formattedName = name
-    .toLowerCase()
-    .replace(/\s+/g, '-')
-    .replace(/\./g, '');
-  return `techs/${formattedName}.webp`;
+export const getTechImage = (name: string): string => {
+  const file =
+    TECH_EXCEPTIONS[name] ??
+    name.toLowerCase().replace(/\s+/g, '-').replace(/\./g, '');
+  return `techs/${file}.${WEBP_ONLY.has(file) ? 'webp' : 'svg'}`;
 };

@@ -57,6 +57,12 @@ const RAW_LINKS: [string, string][] = [
   ['Python', 'Ansible'],
   // Boards
   ['Arduino', 'Raspberry Pi'],
+  ['ARM', 'Raspberry Pi'],
+  ['C++', 'ARM'],
+  ['Assembly', 'ARM'],
+  ['Assembly', 'C++'],
+  ['C', 'C++'],
+  ['C', 'Assembly'],
   // Infra
   ['Docker', 'Kubernetes'],
   ['Docker', 'Traefik'],
@@ -64,6 +70,9 @@ const RAW_LINKS: [string, string][] = [
   ['Docker', 'Nginx'],
   ['Proxmox', 'VMware'],
   ['Ansible', 'Proxmox'],
+  ['Terraform', 'GCP'],
+  ['Terraform', 'Ansible'],
+  ['Kubernetes', 'GCP'],
   ['Arch Linux', 'KDE'],
   ['Arch Linux', 'Vim'],
   ['Arch Linux', 'WSL'],
@@ -72,6 +81,8 @@ const RAW_LINKS: [string, string][] = [
   ['Git', 'GitLab'],
   ['Git', 'Husky'],
   ['IntelliJ IDEA', 'PHPStorm'],
+  ['Zed', 'VSCode'],
+  ['Zed', 'Vim'],
 ];
 
 const known = new Set(
