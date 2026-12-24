@@ -59,7 +59,7 @@ const HOBBY_SCENES: Scene3DProps[] = [
       {
         url: '/models/climbing_shoe/scene.glb',
         fit: 4.2,
-        rotation: [0.3, 0.1, 0.5],
+        rotation: [0.3, 0.1, 0],
       },
     ],
   },
