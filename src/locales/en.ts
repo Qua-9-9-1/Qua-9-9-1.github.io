@@ -15,4 +15,10 @@ export const en: Translations = {
   projects: projects_en,
   contact: contact_en,
   no_content: no_content_en,
+  error_page: {
+    title: 'Oops, something went wrong',
+    description:
+      'This page could not be displayed. Reloading the page usually fixes it.',
+    reload: 'Reload the page',
+  },
 };
