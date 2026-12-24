@@ -42,10 +42,19 @@ describe('Utils : RadiansToDegrees', () => {
 });
 
 describe('Utils : shuffleArray', () => {
-  it('Should shuffle an array and return a new array', () => {
+  it('Should return a new array with the same elements', () => {
     const originalArray = [1, 2, 3, 4, 5];
     const shuffledArray = shuffleArray(originalArray);
-    expect(shuffledArray).not.toEqual(originalArray);
+    expect(shuffledArray).not.toBe(originalArray);
+    expect(originalArray).toEqual([1, 2, 3, 4, 5]); // input untouched
+    expect([...shuffledArray].sort()).toEqual(originalArray);
+  });
+
+  it('Should shuffle the order', () => {
+    // 20 elements: identical order has a 1 / 20! chance (the former 5-element
+    // check failed once every 120 runs and could break the deploy workflow).
+    const originalArray = Array.from({ length: 20 }, (_, i) => i);
+    expect(shuffleArray(originalArray)).not.toEqual(originalArray);
   });
 
     it('Should maintain the same length after shuffling', () => {
