@@ -9,6 +9,7 @@ import {
   type Config,
   loadingConfig,
   fallbackConfig,
+  normalizeConfig,
 } from '../types/remoteConfig';
 
 const CONFIG_URL =
@@ -27,7 +28,7 @@ const RemoteConfigContext = createContext<RemoteConfigContextValue | undefined>(
 function readCachedConfig(): Config | null {
   try {
     const raw = localStorage.getItem(CACHE_KEY);
-    return raw ? (JSON.parse(raw) as Config) : null;
+    return raw ? normalizeConfig(JSON.parse(raw)) : null;
   } catch {
     return null;
   }
@@ -41,9 +42,10 @@ function loadRemoteConfig(): Promise<Config | null> {
     configPromise = fetch(`${CONFIG_URL}?t=${Date.now()}`)
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json() as Promise<Config>;
+        return res.json() as Promise<unknown>;
       })
-      .then((data) => {
+      .then((raw) => {
+        const data = normalizeConfig(raw);
         try {
           localStorage.setItem(CACHE_KEY, JSON.stringify(data));
         } catch {
