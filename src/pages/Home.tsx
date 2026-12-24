@@ -4,7 +4,7 @@ import PresentationCard from '../components/home/PresentationCard';
 import SmartLink from '../components/ui/smartLink';
 import { useInView } from '../hooks/useInView';
 import { useIsMobile } from '../hooks/useMediaQuery';
-import { Heart, Sparkles } from 'lucide-react';
+import { ThumbsUp, Wrench } from 'lucide-react';
 
 // Declared at module level: a lazy() created inside the component body is a
 // new component type on every render, which remounted the whole 3D carousel
@@ -125,7 +125,7 @@ export default function Home() {
             className="mx-auto mb-10 h-px w-full bg-gradient-to-r from-transparent via-primary/40 to-transparent"
           />
           <div className="grid grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] gap-3 rounded-3xl border surface-glass p-3 shadow-sm">
-            <Panel title={t.home.skills.title} icon={<Sparkles />}>
+            <Panel title={t.home.skills.title} icon={<Wrench />}>
               <p className="text-sm text-muted-foreground text-pretty">
                 {t.home.skills.description}
                 <ProjectsLink />
@@ -136,7 +136,7 @@ export default function Home() {
                 <SkillsGraph className="mt-4 flex-1" />
               </Suspense>
             </Panel>
-            <Panel title={t.home.hobbies.title} icon={<Heart />}>
+            <Panel title={t.home.hobbies.title} icon={<ThumbsUp />}>
               <p className="text-sm text-muted-foreground text-pretty">
                 {t.home.hobbies.description}
               </p>
