@@ -12,6 +12,19 @@ const SmartLink: React.FC<SmartLinkProps> = ({ to, children, ...props }) => {
   const navigate = useNavigate();
 
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    // Ctrl/Cmd/Shift/Alt-click or non-left button: let the browser open a
+    // new tab / window as usual.
+    if (
+      e.button !== 0 ||
+      e.ctrlKey ||
+      e.metaKey ||
+      e.shiftKey ||
+      e.altKey ||
+      props.target === '_blank'
+    ) {
+      props.onClick?.(e);
+      return;
+    }
     e.preventDefault();
     if (location.pathname + location.search + location.hash !== to) {
       navigate(to);

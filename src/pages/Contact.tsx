@@ -41,8 +41,11 @@ export default function Contact() {
               <li key={contact.label}>
                 <a
                   href={contact.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  // mailto: opens the mail app: a new tab would stay blank.
+                  {...(contact.href.startsWith('http') && {
+                    target: '_blank',
+                    rel: 'noopener noreferrer',
+                  })}
                   className="group flex items-center gap-4 rounded-xl border bg-muted/40 px-4 py-3 transition-all hover:-translate-y-0.5 hover:border-primary/50 hover:bg-accent hover:shadow-md"
                 >
                   <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary [&_svg]:size-5">
