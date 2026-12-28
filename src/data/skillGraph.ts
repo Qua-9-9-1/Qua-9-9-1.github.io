@@ -51,6 +51,10 @@ const RAW_LINKS: [string, string][] = [
   ['SDL2', 'OpenGL'],
   ['Three.js', 'OpenGL'],
   ['Godot', 'OpenGL'],
+  ['SHADERed', 'OpenGL'],
+  ['PICO-8', 'Lua'],
+  ['PICO-8', 'Godot'],
+  ['Orca', 'Git'],
   // Python
   ['Python', 'OpenCV'],
   ['Python', 'Raspberry Pi'],

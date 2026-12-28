@@ -10,6 +10,7 @@ const TECH_EXCEPTIONS: Record<string, string> = {
 const WEBP_ONLY = new Set([
   'bind9',
   'husky',
+  'shadered',
   'tonejs',
   'traefik',
   'vmware',
