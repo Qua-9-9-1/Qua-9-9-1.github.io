@@ -91,14 +91,14 @@ export default function Footer() {
         {t.layout.footer.portfolio_techs}
       </p>
       <div className="max-w-4xl mx-auto px-4 mt-4">
-        <InfiniteScroll
-          speed="slow"
-          pauseOnHover={false}
-          direction={false}
-          itemGapPx={isMobile ? 60 : 10}
-        >
+        <InfiniteScroll speed="slow" pauseOnHover={false} direction={false}>
           {shuffledTechs.map((tech) => (
-            <span key={tech.name} className="flex flex-col items-center mx-2">
+            <span
+              key={tech.name}
+              // Fixed width: same spacing between every logo, long names wrap.
+              // 72px keeps the longest word ("TypeScript") on one line.
+              className="flex w-18 shrink-0 flex-col items-center self-start"
+            >
               <img
                 width={36}
                 height={36}
@@ -112,7 +112,9 @@ export default function Footer() {
                   (tech.negative === true ? ' img-negative' : '')
                 }
               />
-              <span className="mt-1 text-center text-xs">{tech.name}</span>
+              <span className="mt-1.5 px-1 text-center text-xs leading-tight break-words">
+                {tech.name}
+              </span>
             </span>
           ))}
         </InfiniteScroll>
