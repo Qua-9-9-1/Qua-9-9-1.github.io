@@ -32,8 +32,9 @@ export default function Footer() {
     { name: 'Husky', negative: false },
     { name: 'Vitest', negative: false },
     {
-      name: 'Github Copilot',
-      negative: true,
+      name: 'Claude & Copilot',
+      iconPath: '/techs/claude.svg',
+      negative: false,
     },
     {
       name: t.layout.footer.my_time,
